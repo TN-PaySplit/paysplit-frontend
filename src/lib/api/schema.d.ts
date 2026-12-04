@@ -4,6 +4,102 @@
  */
 
 export interface paths {
+    "/api/v1/salary-account/schedule": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["updateSchedule"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/onboarding/profile": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["updateProfile"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/webhooks/dojah": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["dojahWebhook"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/salary-account/provision": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["provision"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/kyc/verify-identity": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["verifyIdentity"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/kyc/liveness": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["submitLiveness"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/auth/verify-email": {
         parameters: {
             query?: never;
@@ -228,6 +324,54 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/salary-account": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["getSalaryAccount"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/onboarding/status": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["getStatus"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/kyc/status": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["getStatus_1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/auth/me": {
         parameters: {
             query?: never;
@@ -264,6 +408,89 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        UpdateSalaryScheduleRequest: {
+            employerName: string;
+            /** Format: int64 */
+            expectedSalaryMinor: number;
+            /** Format: int32 */
+            expectedSalaryDay: number;
+        };
+        SalaryAccountSummary: {
+            /** Format: uuid */
+            id?: string;
+            bankName?: string;
+            accountNumber?: string;
+            accountName?: string;
+            currencyCode?: string;
+            status?: string;
+            employerName?: string;
+            /** Format: int64 */
+            expectedSalaryMinor?: number;
+            /** Format: int32 */
+            expectedSalaryDay?: number;
+            /** Format: date */
+            nextExpectedPayday?: string;
+            expectedPaydayDisclaimer?: string;
+            /** Format: date-time */
+            provisionedAt?: string;
+        };
+        SalaryAccountViewResponse: {
+            provisioned?: boolean;
+            kycStatus?: string;
+            account?: components["schemas"]["SalaryAccountSummary"];
+        };
+        UpdateProfileRequest: {
+            countryCode: string;
+            phoneNumber: string;
+            currencyCode?: string;
+            timezone?: string;
+        };
+        KycSummaryResponse: {
+            /** Format: uuid */
+            verificationId?: string;
+            kycStatus?: string;
+            regionCode?: string;
+            providerName?: string;
+            idType?: string;
+            idMasked?: string;
+            livenessPassed?: boolean;
+            message?: string;
+            failureReason?: string;
+            /** Format: date-time */
+            verifiedAt?: string;
+            /** Format: date-time */
+            updatedAt?: string;
+        };
+        OnboardingStatusResponse: {
+            profileCompleted?: boolean;
+            identitySubmitted?: boolean;
+            livenessPassed?: boolean;
+            kycApproved?: boolean;
+            salaryAccountProvisioned?: boolean;
+            salaryScheduleConfigured?: boolean;
+            nextStep?: string;
+            kycStatus?: string;
+            countryCode?: string;
+            currencyCode?: string;
+            phoneNumber?: string;
+            latestKyc?: components["schemas"]["KycSummaryResponse"];
+            salaryAccount?: components["schemas"]["SalaryAccountSummary"];
+        };
+        MessageResponse: {
+            message?: string;
+        };
+        VerifyIdentityRequest: {
+            regionCode: string;
+            idType: string;
+            idValue: string;
+        };
+        SubmitLivenessRequest: {
+            selfieBase64: string;
+        };
+        LivenessCompletionResponse: {
+            kyc?: components["schemas"]["KycSummaryResponse"];
+            salaryAccount?: components["schemas"]["SalaryAccountSummary"];
+        };
         VerifyEmailRequest: {
             /** Format: email */
             email: string;
@@ -286,6 +513,8 @@ export interface components {
             email?: string;
             phoneNumber?: string;
             countryCode?: string;
+            currencyCode?: string;
+            timezone?: string;
             role?: string;
             emailVerified?: boolean;
             kycStatus?: string;
@@ -298,9 +527,6 @@ export interface components {
             code: string;
             newPassword: string;
             confirmPassword: string;
-        };
-        MessageResponse: {
-            message?: string;
         };
         ResendVerificationRequest: {
             /** Format: email */
@@ -352,6 +578,148 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
+    updateSchedule: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateSalaryScheduleRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["SalaryAccountViewResponse"];
+                };
+            };
+        };
+    };
+    updateProfile: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateProfileRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["OnboardingStatusResponse"];
+                };
+            };
+        };
+    };
+    dojahWebhook: {
+        parameters: {
+            query?: never;
+            header?: {
+                "x-dojah-signature"?: string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": string;
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["MessageResponse"];
+                };
+            };
+        };
+    };
+    provision: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["SalaryAccountSummary"];
+                };
+            };
+        };
+    };
+    verifyIdentity: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["VerifyIdentityRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["KycSummaryResponse"];
+                };
+            };
+        };
+    };
+    submitLiveness: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SubmitLivenessRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["LivenessCompletionResponse"];
+                };
+            };
+        };
+    };
     verifyEmail: {
         parameters: {
             query?: never;
@@ -680,6 +1048,66 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["SystemHealthResponse"];
+                };
+            };
+        };
+    };
+    getSalaryAccount: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["SalaryAccountViewResponse"];
+                };
+            };
+        };
+    };
+    getStatus: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["OnboardingStatusResponse"];
+                };
+            };
+        };
+    };
+    getStatus_1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["KycSummaryResponse"];
                 };
             };
         };
