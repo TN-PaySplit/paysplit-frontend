@@ -16,3 +16,12 @@ test("landing page foundation renders cleanly with no serious accessibility viol
   );
   expect(seriousOrCritical).toEqual([]);
 });
+
+test("frontend BFF proxy connects end-to-end to backend health endpoint", async ({ request }) => {
+  const response = await request.get("/api/proxy/v1/system/health");
+  expect(response.status()).toBe(200);
+  const body = (await response.json()) as { status: string; service: string; timestamp: string };
+  expect(body.status).toBe("UP");
+  expect(body.service).toBe("paysplit-backend");
+  expect(body.timestamp).toBeTruthy();
+});

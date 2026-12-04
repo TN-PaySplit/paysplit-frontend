@@ -58,7 +58,7 @@ Tokens, typography, layout patterns, reusable components, and Figma-to-PRD/WCAG 
 ---
 
 ## 6. Figma-vs-PRD & WCAG 2.2 AA Alignment Decisions
-1. **Brand Blue & Accent Text Contrast (WCAG 2.2 AA):** Figma's `#33A7F5` (`2.66:1` on white) and `#34C759` (`2.22:1` on white) fail `4.5:1` for small text. We preserve `#33A7F5` for fills, borders, and active underlines while pairing text links/labels with Figma's `#1F6493` (`6.37:1`) and badge text with `#15803D` / `#C81E1E` / `#B45309` on soft tinted pill backgrounds.
+1. **Brand Blue & Accent Text Contrast (WCAG 2.2 AA):** Figma's `#33A7F5` (`2.62:1` with white) and `#34C759` (`2.22:1` on white) fail `4.5:1` for normal text. We preserve `#33A7F5` for icons, brand mark, progress fills, and active nav underlines, while using Figma's `Blue 700` (`#1F6493`, `6.36:1`) for primary CTA buttons with white text (`Blue 800` `#144362` on hover) and links, and `#15803D` / `#C81E1E` / `#B45309` on soft pill backgrounds for status badges.
 2. **Statement Export Formats (PRD FR-22/23):** Transactions Figma shows `Export Statement CSV`; Phase 6 will provide both **CSV** and **PDF** export actions as required by PRD.
 3. **Navigation Label Consistency:** Customer `TopNav` standardizes on `Destinations` (matching `Navigations` & `Destinations` frames) covering both Wallets and Beneficiaries via `SegmentedTabs`.
 4. **Priority Scale (PRD FR-15):** Figma's `Style Guide` slider shows `0–10`; `PrioritySlider` strictly enforces `1–10` (`Priority 1` highest, `Priority 10` lowest) per PRD FR-15.

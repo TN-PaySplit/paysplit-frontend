@@ -9,7 +9,7 @@ export const buttonVariants = cva(
   {
     variants: {
       variant: {
-        primary: "bg-brand-500 text-white hover:bg-brand-600 active:bg-brand-600",
+        primary: "bg-brand-700 text-white hover:bg-brand-800 active:bg-brand-800",
         inactive: "cursor-not-allowed bg-brand-50 text-brand-700",
         outline: "border border-gray-150 bg-white text-gray-850 hover:bg-gray-50",
         brandOutline: "border border-brand-200 bg-white text-brand-700 hover:bg-brand-50",
