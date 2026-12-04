@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import Link from "next/link";
 import { fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import { TopNav } from "@/components/layout/top-nav";
@@ -36,7 +37,7 @@ describe("PaySplit Design System primitives", () => {
 
     rerender(
       <Button variant="outline" asChild>
-        <a href="/wallets">View Wallets</a>
+        <Link href="/wallets">View Wallets</Link>
       </Button>
     );
     expect(screen.getByRole("link", { name: "View Wallets" })).toHaveAttribute("href", "/wallets");

@@ -44,7 +44,7 @@ export function TableHead({ className, ...props }: React.ThHTMLAttributes<HTMLTa
   return (
     <th
       className={cn(
-        "h-11 px-4 text-left align-middle text-xs font-medium text-gray-600 whitespace-nowrap",
+        "h-11 px-4 text-left align-middle text-xs font-medium text-gray-700 whitespace-nowrap",
         className
       )}
       {...props}
@@ -79,7 +79,7 @@ export function Pagination({
   const pages = Array.from({ length: Math.min(safeTotalPages, 5) }, (_, idx) => idx + 1);
 
   return (
-    <div className="mt-4 flex flex-col items-center justify-between gap-3 text-xs text-gray-600 sm:flex-row">
+    <div className="mt-4 flex flex-col items-center justify-between gap-3 text-xs text-gray-700 sm:flex-row">
       <p>
         Showing {showingCount} of {totalCount.toLocaleString("en-NG")} {entityLabel}
       </p>
