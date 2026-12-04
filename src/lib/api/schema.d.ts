@@ -52,6 +52,38 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/wallets": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["listWallets"];
+        put?: never;
+        post: operations["createWallet"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/wallets/{walletId}/move-to-salary": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["moveToSalary"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/salary-account/provision": {
         parameters: {
             query?: never;
@@ -94,6 +126,38 @@ export interface paths {
         get?: never;
         put?: never;
         post: operations["submitLiveness"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/beneficiaries": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["listBeneficiaries"];
+        put?: never;
+        post: operations["createBeneficiary"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/banks/resolve": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["resolveBankAccount"];
         delete?: never;
         options?: never;
         head?: never;
@@ -308,6 +372,70 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/wallets/{walletId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["getWalletDetail"];
+        put?: never;
+        post?: never;
+        delete: operations["deleteWallet"];
+        options?: never;
+        head?: never;
+        patch: operations["updateWallet"];
+        trace?: never;
+    };
+    "/api/v1/beneficiaries/{beneficiaryId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["getBeneficiary"];
+        put?: never;
+        post?: never;
+        delete: operations["deleteBeneficiary"];
+        options?: never;
+        head?: never;
+        patch: operations["updateBeneficiary"];
+        trace?: never;
+    };
+    "/api/v1/wallets/{walletId}/activity": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["listWalletActivity"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/wallets/activity": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["listAllActivity"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/system/health": {
         parameters: {
             query?: never;
@@ -364,6 +492,22 @@ export interface paths {
             cookie?: never;
         };
         get: operations["getStatus_1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/banks": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["listBanks"];
         put?: never;
         post?: never;
         delete?: never;
@@ -479,6 +623,52 @@ export interface components {
         MessageResponse: {
             message?: string;
         };
+        CreateWalletRequest: {
+            name: string;
+            /** @enum {string} */
+            category: "SAVINGS" | "EMERGENCY" | "RENT" | "BILLS" | "EDUCATION" | "TRAVEL" | "INVESTMENT" | "OTHER";
+            accentColor?: string;
+            /** Format: int64 */
+            targetAmountMinor?: number;
+        };
+        WalletSummaryResponse: {
+            /** Format: uuid */
+            id?: string;
+            name?: string;
+            /** @enum {string} */
+            category?: "SAVINGS" | "EMERGENCY" | "RENT" | "BILLS" | "EDUCATION" | "TRAVEL" | "INVESTMENT" | "OTHER";
+            accentColor?: string;
+            currencyCode?: string;
+            /** Format: int64 */
+            balanceMinor?: number;
+            /** Format: int64 */
+            targetAmountMinor?: number;
+            /** Format: int32 */
+            progressPercent?: number;
+            /** Format: date-time */
+            createdAt?: string;
+        };
+        MoveToSalaryRequest: {
+            /** Format: int64 */
+            amountMinor: number;
+            idempotencyKey: string;
+            description?: string;
+        };
+        MoveToSalaryResponse: {
+            /** Format: uuid */
+            transactionId?: string;
+            referenceCode?: string;
+            /** Format: uuid */
+            walletId?: string;
+            /** Format: int64 */
+            amountMinor?: number;
+            /** Format: int64 */
+            walletBalanceMinor?: number;
+            /** Format: int64 */
+            salaryBalanceMinor?: number;
+            /** Format: date-time */
+            createdAt?: string;
+        };
         VerifyIdentityRequest: {
             regionCode: string;
             idType: string;
@@ -490,6 +680,37 @@ export interface components {
         LivenessCompletionResponse: {
             kyc?: components["schemas"]["KycSummaryResponse"];
             salaryAccount?: components["schemas"]["SalaryAccountSummary"];
+        };
+        CreateBeneficiaryRequest: {
+            bankCode: string;
+            accountNumber: string;
+            category: string;
+            narration?: string;
+        };
+        BeneficiaryResponse: {
+            /** Format: uuid */
+            id?: string;
+            bankCode?: string;
+            bankName?: string;
+            maskedAccountNumber?: string;
+            accountNumber?: string;
+            accountName?: string;
+            category?: string;
+            narration?: string;
+            /** @enum {string} */
+            status?: "ACTIVE" | "PAUSED" | "DELETED";
+            /** Format: date-time */
+            createdAt?: string;
+        };
+        ResolveBankAccountRequest: {
+            bankCode: string;
+            accountNumber: string;
+        };
+        ResolveBankAccountResponse: {
+            bankCode?: string;
+            bankName?: string;
+            accountNumber?: string;
+            accountName?: string;
         };
         VerifyEmailRequest: {
             /** Format: email */
@@ -563,11 +784,82 @@ export interface components {
             /** Format: email */
             email: string;
         };
+        UpdateWalletRequest: {
+            name: string;
+            /** @enum {string} */
+            category: "SAVINGS" | "EMERGENCY" | "RENT" | "BILLS" | "EDUCATION" | "TRAVEL" | "INVESTMENT" | "OTHER";
+            accentColor?: string;
+            /** Format: int64 */
+            targetAmountMinor?: number;
+        };
+        WalletDetailResponse: {
+            /** Format: uuid */
+            id?: string;
+            name?: string;
+            /** @enum {string} */
+            category?: "SAVINGS" | "EMERGENCY" | "RENT" | "BILLS" | "EDUCATION" | "TRAVEL" | "INVESTMENT" | "OTHER";
+            accentColor?: string;
+            currencyCode?: string;
+            /** Format: int64 */
+            balanceMinor?: number;
+            /** Format: int64 */
+            totalAllocatedMinor?: number;
+            /** Format: int64 */
+            totalMovedBackMinor?: number;
+            /** Format: int64 */
+            targetAmountMinor?: number;
+            /** Format: int32 */
+            progressPercent?: number;
+            /** Format: uuid */
+            ledgerAccountId?: string;
+            /** Format: date-time */
+            createdAt?: string;
+        };
+        UpdateBeneficiaryRequest: {
+            category?: string;
+            narration?: string;
+            /** @enum {string} */
+            status?: "ACTIVE" | "PAUSED" | "DELETED";
+        };
+        WalletActivityItem: {
+            /** Format: uuid */
+            entryId?: string;
+            /** Format: uuid */
+            walletId?: string;
+            walletName?: string;
+            walletCategory?: string;
+            referenceCode?: string;
+            transactionType?: string;
+            direction?: string;
+            /** Format: int64 */
+            amountMinor?: number;
+            currencyCode?: string;
+            description?: string;
+            status?: string;
+            /** Format: date-time */
+            createdAt?: string;
+        };
+        WalletActivityPageResponse: {
+            items?: components["schemas"]["WalletActivityItem"][];
+            /** Format: int32 */
+            page?: number;
+            /** Format: int32 */
+            size?: number;
+            /** Format: int64 */
+            totalElements?: number;
+            /** Format: int32 */
+            totalPages?: number;
+        };
         SystemHealthResponse: {
             status?: string;
             service?: string;
             /** Format: date-time */
             timestamp?: string;
+        };
+        BankDto: {
+            code?: string;
+            name?: string;
+            slug?: string;
         };
     };
     responses: never;
@@ -652,6 +944,76 @@ export interface operations {
             };
         };
     };
+    listWallets: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["WalletSummaryResponse"][];
+                };
+            };
+        };
+    };
+    createWallet: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateWalletRequest"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["WalletSummaryResponse"];
+                };
+            };
+        };
+    };
+    moveToSalary: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                walletId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MoveToSalaryRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["MoveToSalaryResponse"];
+                };
+            };
+        };
+    };
     provision: {
         parameters: {
             query?: never;
@@ -716,6 +1078,74 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["LivenessCompletionResponse"];
+                };
+            };
+        };
+    };
+    listBeneficiaries: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["BeneficiaryResponse"][];
+                };
+            };
+        };
+    };
+    createBeneficiary: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateBeneficiaryRequest"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["BeneficiaryResponse"];
+                };
+            };
+        };
+    };
+    resolveBankAccount: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ResolveBankAccountRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ResolveBankAccountResponse"];
                 };
             };
         };
@@ -1032,6 +1462,194 @@ export interface operations {
             };
         };
     };
+    getWalletDetail: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                walletId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["WalletDetailResponse"];
+                };
+            };
+        };
+    };
+    deleteWallet: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                walletId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    updateWallet: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                walletId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateWalletRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["WalletDetailResponse"];
+                };
+            };
+        };
+    };
+    getBeneficiary: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                beneficiaryId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["BeneficiaryResponse"];
+                };
+            };
+        };
+    };
+    deleteBeneficiary: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                beneficiaryId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    updateBeneficiary: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                beneficiaryId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateBeneficiaryRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["BeneficiaryResponse"];
+                };
+            };
+        };
+    };
+    listWalletActivity: {
+        parameters: {
+            query?: {
+                direction?: string;
+                search?: string;
+                page?: number;
+                size?: number;
+            };
+            header?: never;
+            path: {
+                walletId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["WalletActivityPageResponse"];
+                };
+            };
+        };
+    };
+    listAllActivity: {
+        parameters: {
+            query?: {
+                direction?: string;
+                search?: string;
+                page?: number;
+                size?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["WalletActivityPageResponse"];
+                };
+            };
+        };
+    };
     health: {
         parameters: {
             query?: never;
@@ -1108,6 +1726,28 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["KycSummaryResponse"];
+                };
+            };
+        };
+    };
+    listBanks: {
+        parameters: {
+            query?: {
+                country?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["BankDto"][];
                 };
             };
         };

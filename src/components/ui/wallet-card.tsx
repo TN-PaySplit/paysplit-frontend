@@ -126,7 +126,7 @@ export function WalletCard({
           </div>
           <div>
             <h3 className="text-sm font-semibold text-black">{name}</h3>
-            <p className="text-xs text-gray-600">{theme.label}</p>
+            <p className="text-xs text-gray-700">{theme.label}</p>
           </div>
         </div>
         <p className="tabular-money text-lg font-bold text-black">
@@ -157,11 +157,11 @@ export function WalletCard({
           </div>
         </div>
       ) : (
-        <p className="mt-5 text-xs text-gray-600">No savings target configured</p>
+        <p className="mt-5 text-xs text-gray-700">No savings target configured</p>
       )}
 
       <div className="mt-5 flex items-center justify-between border-t border-dashed border-gray-200 pt-3 text-xs">
-        <span className="text-gray-600">Created: {createdAtLabel}</span>
+        <span className="text-gray-700">Created: {createdAtLabel}</span>
         <Link
           href={href ?? `/wallets/${id}`}
           className="inline-flex items-center gap-1 font-medium text-black hover:text-brand-700 focus-visible:outline-2 focus-visible:outline-brand-600"

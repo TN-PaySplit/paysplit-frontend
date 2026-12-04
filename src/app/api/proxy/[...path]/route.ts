@@ -157,7 +157,9 @@ async function handleProxy(
       }
     }
 
-    const payload = await upstream.arrayBuffer();
+    const isNullBodyStatus =
+      upstream.status === 204 || upstream.status === 205 || upstream.status === 304;
+    const payload = isNullBodyStatus ? null : await upstream.arrayBuffer();
     const response = new NextResponse(payload, {
       status: upstream.status,
       headers: buildResponseHeaders(upstream),

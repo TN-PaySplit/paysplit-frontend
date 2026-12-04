@@ -14,11 +14,17 @@ export const queryKeys = {
   wallets: {
     all: ["wallets"] as const,
     detail: (id: string) => ["wallets", id] as const,
+    activity: (filters: Record<string, string | number | undefined>) =>
+      ["wallets", "activity", filters] as const,
+    detailActivity: (id: string, filters: Record<string, string | number | undefined>) =>
+      ["wallets", id, "activity", filters] as const,
   },
   beneficiaries: {
     all: ["beneficiaries"] as const,
     detail: (id: string) => ["beneficiaries", id] as const,
     banks: ["beneficiaries", "banks"] as const,
+    resolve: (bankCode: string, accountNumber: string) =>
+      ["beneficiaries", "resolve", bankCode, accountNumber] as const,
   },
   splitRules: {
     all: (status?: string) => ["split-rules", { status: status ?? "ALL" }] as const,
