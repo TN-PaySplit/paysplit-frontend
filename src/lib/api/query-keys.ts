@@ -1,0 +1,49 @@
+export const queryKeys = {
+  auth: {
+    me: ["auth", "me"] as const,
+  },
+  kyc: {
+    status: ["kyc", "status"] as const,
+  },
+  account: {
+    salary: ["account", "salary"] as const,
+  },
+  wallets: {
+    all: ["wallets"] as const,
+    detail: (id: string) => ["wallets", id] as const,
+  },
+  beneficiaries: {
+    all: ["beneficiaries"] as const,
+    detail: (id: string) => ["beneficiaries", id] as const,
+    banks: ["beneficiaries", "banks"] as const,
+  },
+  splitRules: {
+    all: (status?: string) => ["split-rules", { status: status ?? "ALL" }] as const,
+    detail: (id: string) => ["split-rules", id] as const,
+  },
+  splitHistory: {
+    all: (page = 0) => ["split-history", { page }] as const,
+    detail: (id: string) => ["split-history", id] as const,
+  },
+  transactions: {
+    list: (filters: Record<string, string | number | undefined>) =>
+      ["transactions", filters] as const,
+    detail: (id: string) => ["transactions", id] as const,
+  },
+  dashboard: {
+    summary: ["dashboard", "summary"] as const,
+  },
+  notifications: {
+    list: ["notifications"] as const,
+    preferences: ["notifications", "preferences"] as const,
+  },
+  admin: {
+    overview: ["admin", "overview"] as const,
+    users: (filters: Record<string, string | number | undefined>) =>
+      ["admin", "users", filters] as const,
+    userDetail: (id: string) => ["admin", "users", id] as const,
+    transactions: (filters: Record<string, string | number | undefined>) =>
+      ["admin", "transactions", filters] as const,
+    payIns: (page = 0) => ["admin", "pay-ins", { page }] as const,
+  },
+} as const;
