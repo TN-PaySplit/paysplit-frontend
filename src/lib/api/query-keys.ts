@@ -5,6 +5,9 @@ export const queryKeys = {
   kyc: {
     status: ["kyc", "status"] as const,
   },
+  onboarding: {
+    status: ["onboarding", "status"] as const,
+  },
   account: {
     salary: ["account", "salary"] as const,
   },

@@ -44,7 +44,7 @@ export function PageHeader({
                     {crumb.label}
                   </Link>
                 ) : (
-                  <span className="text-gray-600">{crumb.label}</span>
+                  <span className="text-gray-700">{crumb.label}</span>
                 )}
               </React.Fragment>
             ))}

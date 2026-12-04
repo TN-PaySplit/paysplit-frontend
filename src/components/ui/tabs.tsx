@@ -45,7 +45,7 @@ export function SegmentedTabs<T extends string>({
               "rounded-lg px-3 py-1.5 text-xs font-medium transition-all focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600 sm:text-sm",
               selected
                 ? "bg-white text-black shadow-xs ring-1 ring-gray-150"
-                : "text-gray-600 hover:text-black"
+                : "text-gray-700 hover:text-black"
             )}
           >
             {option.label}
