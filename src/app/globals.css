@@ -1,0 +1,95 @@
+@import "tailwindcss";
+
+/*
+ * PaySplit Design System Tokens
+ * Extracted from PaySplit Figma (lvhOGOmnrBQYJDRNdbIP9D) Style Guide & Web App frames.
+ */
+@theme {
+  /* Typography */
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, -apple-system, sans-serif;
+
+  /* Brand Primary Scale (Blue 50 - Blue 850) */
+  --color-brand-50: #ebf6fe;
+  --color-brand-100: #d6edfd;
+  --color-brand-150: #c2e5fc;
+  --color-brand-200: #addcfb;
+  --color-brand-300: #85caf9;
+  --color-brand-400: #5cb9f7;
+  --color-brand-500: #33a7f5;
+  --color-brand-600: #2986c4;
+  --color-brand-700: #1f6493;
+  --color-brand-800: #144362;
+  --color-brand-850: #0f324a;
+
+  /* Neutrals & Surfaces */
+  --color-black: #000000;
+  --color-white: #ffffff;
+  --color-surface-subtle: #fbfbfb;
+  --color-surface-muted: #f7f7f7;
+  --color-gray-50: #f5f5f5;
+  --color-gray-100: #ebebeb;
+  --color-gray-150: #e1e1e1;
+  --color-gray-200: #d7d7d7;
+  --color-gray-300: #c2c2c2;
+  --color-gray-400: #aeaeae;
+  --color-gray-500: #9a9a9a;
+  --color-gray-600: #7c7c7c;
+  --color-gray-700: #5f5f5f;
+  --color-gray-800: #414141;
+  --color-gray-850: #323232;
+
+  /* Semantic Accents + WCAG 2.2 AA Text Pairings */
+  --color-success-accent: #34c759;
+  --color-success-bg: #ebf9ee;
+  --color-success-text: #15803d;
+  --color-danger-accent: #ff383c;
+  --color-danger-bg: #fff0f0;
+  --color-danger-text: #c81e1e;
+  --color-warning-accent: #ff9538;
+  --color-warning-bg: #fff6ec;
+  --color-warning-text: #b45309;
+
+  /* Semantic Aliases */
+  --color-background: #ffffff;
+  --color-foreground: #000000;
+  --color-muted: #f5f5f5;
+  --color-muted-foreground: #5f5f5f;
+  --color-border: #ebebeb;
+  --color-input-border: #d7d7d7;
+  --color-primary: #33a7f5;
+  --color-primary-hover: #2986c4;
+  --color-primary-foreground: #ffffff;
+  --color-destructive: #ff383c;
+  --color-destructive-foreground: #ffffff;
+  --color-success: #34c759;
+  --color-warning: #ff9538;
+
+  /* Radii */
+  --radius-sm: 0.5rem;
+  --radius-md: 0.75rem;
+  --radius-lg: 1rem;
+  --radius-xl: 1.25rem;
+  --radius-pill: 9999px;
+}
+
+@layer base {
+  body {
+    background-color: var(--color-background);
+    color: var(--color-foreground);
+    font-feature-settings: "rlig" 1, "calt" 1;
+  }
+}
+
+@layer utilities {
+  .bg-paysplit-hero {
+    background: radial-gradient(ellipse 70% 90% at 62% 55%, #0b2c43 0%, #05131f 48%, #020509 100%);
+  }
+
+  .bg-kpi-gradient {
+    background: linear-gradient(180deg, #ebf6fe 0%, #f8fcff 65%, #ffffff 100%);
+  }
+
+  .tabular-money {
+    font-variant-numeric: tabular-nums lining-nums;
+  }
+}
