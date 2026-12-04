@@ -25,7 +25,7 @@ export const Input = React.forwardRef<
       ref={ref}
       type={type}
       className={cn(
-        "flex h-11 w-full rounded-xl border border-input-border bg-white px-3.5 text-sm text-black placeholder:text-gray-500 transition-colors focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-100 disabled:cursor-not-allowed disabled:bg-gray-50 disabled:text-gray-500 aria-[invalid=true]:border-danger-accent aria-[invalid=true]:focus:ring-danger-bg",
+        "flex h-11 w-full rounded-[10px] border border-input-border bg-white px-3.5 text-sm text-black placeholder:text-gray-500 transition-colors focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-100 disabled:cursor-not-allowed disabled:bg-gray-50 disabled:text-gray-500 aria-[invalid=true]:border-danger-accent aria-[invalid=true]:focus:ring-danger-bg",
         className
       )}
       {...props}
@@ -52,7 +52,7 @@ export const PasswordInput = React.forwardRef<
         type="button"
         onClick={() => setVisible((prev) => !prev)}
         aria-label={visible ? "Hide password" : "Show password"}
-        className="absolute top-1/2 right-2.5 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-lg text-gray-600 hover:bg-gray-50 hover:text-black focus-visible:outline-2 focus-visible:outline-brand-600"
+        className="absolute top-1/2 right-2.5 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-lg text-gray-700 hover:bg-gray-50 hover:text-black focus-visible:outline-2 focus-visible:outline-brand-600"
       >
         {visible ? (
           <EyeOff className="h-4 w-4" aria-hidden="true" />

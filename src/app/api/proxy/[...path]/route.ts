@@ -1,10 +1,24 @@
 import { cookies } from "next/headers";
 import { NextRequest, NextResponse } from "next/server";
-import { ADMIN_SESSION_COOKIE, CUSTOMER_SESSION_COOKIE } from "@/lib/bff/cookies";
+import {
+  ADMIN_REFRESH_COOKIE,
+  ADMIN_SESSION_COOKIE,
+  clearAuthCookies,
+  CUSTOMER_REFRESH_COOKIE,
+  CUSTOMER_SESSION_COOKIE,
+  setAuthCookies,
+} from "@/lib/bff/cookies";
 import { getBackendApiUrl } from "@/lib/env";
 
 const ALLOWED_METHODS = new Set(["GET", "POST", "PUT", "PATCH", "DELETE"]);
 const PROXY_TIMEOUT_MS = 25_000;
+
+interface RefreshedSession {
+  accessToken: string;
+  refreshToken: string;
+  accessExpiresInSeconds: number;
+  refreshExpiresInSeconds: number;
+}
 
 function problemResponse(status: number, code: string, title: string, detail: string) {
   return NextResponse.json(
@@ -23,6 +37,42 @@ function problemResponse(status: number, code: string, title: string, detail: st
   );
 }
 
+async function tryRefreshSession(
+  portal: "customer" | "admin",
+  refreshToken: string
+): Promise<RefreshedSession | null> {
+  const refreshPath =
+    portal === "admin" ? "/api/v1/admin/auth/refresh" : "/api/v1/auth/refresh";
+  try {
+    const res = await fetch(`${getBackendApiUrl()}${refreshPath}`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Accept: "application/json" },
+      body: JSON.stringify({ refreshToken }),
+      cache: "no-store",
+      signal: AbortSignal.timeout(10_000),
+    });
+    if (!res.ok) {
+      return null;
+    }
+    return (await res.json()) as RefreshedSession;
+  } catch {
+    return null;
+  }
+}
+
+function buildResponseHeaders(upstream: Response): Headers {
+  const responseHeaders = new Headers();
+  const upstreamType = upstream.headers.get("content-type");
+  if (upstreamType) {
+    responseHeaders.set("Content-Type", upstreamType);
+  }
+  const disposition = upstream.headers.get("content-disposition");
+  if (disposition) {
+    responseHeaders.set("Content-Disposition", disposition);
+  }
+  return responseHeaders;
+}
+
 async function handleProxy(
   request: NextRequest,
   context: { params: Promise<{ path: string[] }> }
@@ -36,7 +86,6 @@ async function handleProxy(
     return problemResponse(400, "INVALID_PROXY_PATH", "Bad Request", "Missing API path");
   }
 
-  // Guard against SSRF / path traversal
   for (const segment of path) {
     if (!segment || segment === "." || segment === ".." || segment.includes("\\")) {
       return problemResponse(400, "INVALID_PROXY_PATH", "Bad Request", "Invalid API path segment");
@@ -55,8 +104,12 @@ async function handleProxy(
 
   const cookieStore = await cookies();
   const isAdminRoute = joinedPath === "v1/admin" || joinedPath.startsWith("v1/admin/");
-  const token = cookieStore.get(
+  const portal: "customer" | "admin" = isAdminRoute ? "admin" : "customer";
+  const accessToken = cookieStore.get(
     isAdminRoute ? ADMIN_SESSION_COOKIE : CUSTOMER_SESSION_COOKIE
+  )?.value;
+  const refreshToken = cookieStore.get(
+    isAdminRoute ? ADMIN_REFRESH_COOKIE : CUSTOMER_REFRESH_COOKIE
   )?.value;
 
   const headers = new Headers();
@@ -72,8 +125,8 @@ async function handleProxy(
   if (idempotencyKey) {
     headers.set("Idempotency-Key", idempotencyKey);
   }
-  if (token) {
-    headers.set("Authorization", `Bearer ${token}`);
+  if (accessToken) {
+    headers.set("Authorization", `Bearer ${accessToken}`);
   }
 
   const targetUrl = `${getBackendApiUrl()}/api/${joinedPath}${request.nextUrl.search}`;
@@ -81,7 +134,7 @@ async function handleProxy(
   const body = hasBody ? await request.arrayBuffer() : undefined;
 
   try {
-    const upstream = await fetch(targetUrl, {
+    let upstream = await fetch(targetUrl, {
       method: request.method,
       headers,
       body,
@@ -89,21 +142,41 @@ async function handleProxy(
       signal: AbortSignal.timeout(PROXY_TIMEOUT_MS),
     });
 
-    const responseHeaders = new Headers();
-    const upstreamType = upstream.headers.get("content-type");
-    if (upstreamType) {
-      responseHeaders.set("Content-Type", upstreamType);
-    }
-    const disposition = upstream.headers.get("content-disposition");
-    if (disposition) {
-      responseHeaders.set("Content-Disposition", disposition);
+    let refreshed: RefreshedSession | null = null;
+    if (upstream.status === 401 && refreshToken) {
+      refreshed = await tryRefreshSession(portal, refreshToken);
+      if (refreshed) {
+        headers.set("Authorization", `Bearer ${refreshed.accessToken}`);
+        upstream = await fetch(targetUrl, {
+          method: request.method,
+          headers,
+          body,
+          cache: "no-store",
+          signal: AbortSignal.timeout(PROXY_TIMEOUT_MS),
+        });
+      }
     }
 
     const payload = await upstream.arrayBuffer();
-    return new NextResponse(payload, {
+    const response = new NextResponse(payload, {
       status: upstream.status,
-      headers: responseHeaders,
+      headers: buildResponseHeaders(upstream),
     });
+
+    if (refreshed) {
+      setAuthCookies(
+        response,
+        portal,
+        refreshed.accessToken,
+        refreshed.refreshToken,
+        refreshed.accessExpiresInSeconds,
+        refreshed.refreshExpiresInSeconds
+      );
+    } else if (upstream.status === 401 && (accessToken || refreshToken)) {
+      clearAuthCookies(response, portal);
+    }
+
+    return response;
   } catch (error) {
     const isTimeout =
       error instanceof Error && (error.name === "TimeoutError" || error.name === "AbortError");
