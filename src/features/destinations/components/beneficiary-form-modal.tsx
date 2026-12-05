@@ -1,6 +1,7 @@
 "use client";
 
 import { CheckCircle2, Loader2 } from "lucide-react";
+import { useMemo } from "react";
 import { useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Button } from "@/components/ui/button";
@@ -44,6 +45,17 @@ function CreateBeneficiaryBody({
   onSaved?: (beneficiaryId: string) => void;
 }) {
   const banksQuery = useBanks("NG");
+  const uniqueBanks = useMemo(() => {
+    const seen = new Set<string>();
+    return (banksQuery.data ?? []).filter((bank) => {
+      const code = bank.code?.trim();
+      if (!code || seen.has(code)) {
+        return false;
+      }
+      seen.add(code);
+      return true;
+    });
+  }, [banksQuery.data]);
   const createBeneficiary = useCreateBeneficiary();
 
   const {
@@ -121,8 +133,8 @@ function CreateBeneficiaryBody({
           <option value="">
             {banksQuery.isLoading ? "Loading Nigerian banks..." : "Select bank (e.g GTBank)"}
           </option>
-          {(banksQuery.data ?? []).map((bank) => (
-            <option key={bank.code} value={bank.code}>
+          {uniqueBanks.map((bank, idx) => (
+            <option key={`${bank.code ?? "bank"}-${bank.slug ?? idx}`} value={bank.code}>
               {bank.name}
             </option>
           ))}
