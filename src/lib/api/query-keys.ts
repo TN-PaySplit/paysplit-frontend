@@ -56,12 +56,17 @@ export const queryKeys = {
     preferences: ["notifications", "preferences"] as const,
   },
   admin: {
+    root: ["admin"] as const,
+    me: ["admin", "me"] as const,
     overview: ["admin", "overview"] as const,
     users: (filters: Record<string, string | number | undefined>) =>
       ["admin", "users", filters] as const,
     userDetail: (id: string) => ["admin", "users", id] as const,
     transactions: (filters: Record<string, string | number | undefined>) =>
       ["admin", "transactions", filters] as const,
+    auditLogs: (filters: Record<string, string | number | undefined>) =>
+      ["admin", "audit-logs", filters] as const,
     payIns: (page = 0) => ["admin", "pay-ins", { page }] as const,
+    systemStatus: ["admin", "system-status"] as const,
   },
 } as const;

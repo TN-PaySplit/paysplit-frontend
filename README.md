@@ -11,6 +11,12 @@ Production-grade Next.js 16 + TypeScript web application for **PaySplit** — se
 - **Data & Auth:** Same-origin Next.js BFF proxy (`/api/proxy/*`, `HttpOnly` cookies), TanStack Query v5, React Hook Form + Zod, `openapi-typescript`
 - **Testing & A11y:** Vitest, React Testing Library, Playwright, `@axe-core/playwright`
 
+## Implemented Routes
+- **Marketing & Customer Auth:** `/`, `/login`, `/register`, `/verify-email`, `/forgot-password`, `/reset-password`
+- **Customer Onboarding:** `/onboarding/profile`, `/onboarding/kyc`, `/onboarding/liveness`
+- **Customer App:** `/dashboard`, `/wallets`, `/wallets/[id]`, `/beneficiaries`, `/beneficiaries/[id]`, `/split-rules`, `/split-history`, `/transactions`, `/settings`
+- **Isolated Admin Console:** `/admin/login`, `/admin/forgot-password`, `/admin/reset-password`, `/admin`, `/admin/users`, `/admin/users/[id]`, `/admin/transactions`, `/admin/pay-in`, `/admin/settings`
+
 ## Prerequisites
 - **Node.js** `>= 20.9.0`
 - **pnpm** `9.x`
@@ -41,4 +47,5 @@ pnpm typecheck
 pnpm lint
 pnpm test
 pnpm build
+pnpm test:e2e
 ```

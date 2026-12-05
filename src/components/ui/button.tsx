@@ -15,7 +15,7 @@ export const buttonVariants = cva(
         brandOutline: "border border-brand-200 bg-white text-brand-700 hover:bg-brand-50",
         darkOutline: "border border-white/25 bg-white/5 text-white hover:bg-white/10",
         textlink: "px-0 text-brand-700 hover:text-brand-800 hover:underline",
-        destructive: "bg-danger-accent text-white hover:bg-danger-text",
+        destructive: "bg-danger-text text-white hover:bg-danger-text/90",
         ghost: "text-gray-700 hover:bg-gray-50",
       },
       size: {
