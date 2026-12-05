@@ -148,6 +148,54 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/profile/change-password": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["changePassword"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/notifications/{notificationId}/read": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["markRead"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/notifications/read-all": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["markAllRead"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/kyc/verify-identity": {
         parameters: {
             query?: never;
@@ -468,6 +516,38 @@ export interface paths {
         patch: operations["updateRuleStatus"];
         trace?: never;
     };
+    "/api/v1/profile": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["getProfile"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch: operations["updateProfile_1"];
+        trace?: never;
+    };
+    "/api/v1/notifications/preferences": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["getPreferences"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch: operations["updatePreferences"];
+        trace?: never;
+    };
     "/api/v1/beneficiaries/{beneficiaryId}": {
         parameters: {
             query?: never;
@@ -508,6 +588,86 @@ export interface paths {
             cookie?: never;
         };
         get: operations["listAllActivity"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/transactions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["listTransactions"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/transactions/{transactionId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["getReceipt"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/transactions/{transactionId}/receipt.pdf": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["downloadReceiptPdf"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/transactions/statement.pdf": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["exportStatementPdf"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/transactions/statement.csv": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["exportStatementCsv"];
         put?: never;
         post?: never;
         delete?: never;
@@ -596,6 +756,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/profile/export": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["exportData"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/onboarding/status": {
         parameters: {
             query?: never;
@@ -612,6 +788,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/notifications": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["listNotifications"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/kyc/status": {
         parameters: {
             query?: never;
@@ -620,6 +812,22 @@ export interface paths {
             cookie?: never;
         };
         get: operations["getStatus_1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/dashboard/summary": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["getSummary"];
         put?: never;
         post?: never;
         delete?: never;
@@ -908,6 +1116,23 @@ export interface components {
             /** Format: date-time */
             updatedAt?: string;
         };
+        ChangePasswordRequest: {
+            currentPassword: string;
+            newPassword: string;
+        };
+        NotificationItemDto: {
+            /** Format: uuid */
+            id?: string;
+            type?: string;
+            title?: string;
+            message?: string;
+            actionUrl?: string;
+            read?: boolean;
+            /** Format: date-time */
+            readAt?: string;
+            /** Format: date-time */
+            createdAt?: string;
+        };
         VerifyIdentityRequest: {
             regionCode: string;
             idType: string;
@@ -1071,6 +1296,46 @@ export interface components {
             /** @enum {string} */
             status: "ACTIVE" | "PAUSED";
         };
+        UpdateProfileSettingsRequest: {
+            firstName: string;
+            lastName: string;
+            phoneNumber?: string;
+            timezone: string;
+        };
+        ProfileSettingsResponse: {
+            /** Format: uuid */
+            id?: string;
+            email?: string;
+            firstName?: string;
+            lastName?: string;
+            phoneNumber?: string;
+            countryCode?: string;
+            currencyCode?: string;
+            timezone?: string;
+            kycStatus?: string;
+            emailVerified?: boolean;
+            salaryAccount?: components["schemas"]["SalaryAccountSummary"];
+            /** Format: date-time */
+            createdAt?: string;
+        };
+        UpdateNotificationPreferencesRequest: {
+            emailSalaryReceived?: boolean;
+            emailSplitCompleted?: boolean;
+            emailTransferFailed?: boolean;
+            emailPaydayReminder?: boolean;
+            emailMonthlySummary?: boolean;
+            inAppEnabled?: boolean;
+        };
+        NotificationPreferenceDto: {
+            emailSalaryReceived?: boolean;
+            emailSplitCompleted?: boolean;
+            emailTransferFailed?: boolean;
+            emailPaydayReminder?: boolean;
+            emailMonthlySummary?: boolean;
+            inAppEnabled?: boolean;
+            /** Format: date-time */
+            updatedAt?: string;
+        };
         UpdateBeneficiaryRequest: {
             category?: string;
             narration?: string;
@@ -1105,6 +1370,83 @@ export interface components {
             totalElements?: number;
             /** Format: int32 */
             totalPages?: number;
+        };
+        TransactionItemDto: {
+            /** Format: uuid */
+            id?: string;
+            referenceCode?: string;
+            transactionType?: string;
+            scope?: string;
+            direction?: string;
+            category?: string;
+            title?: string;
+            destinationName?: string;
+            destinationSubtitle?: string;
+            status?: string;
+            /** Format: int64 */
+            amountMinor?: number;
+            /** Format: int64 */
+            signedAmountMinor?: number;
+            /** Format: int64 */
+            feeMinor?: number;
+            currencyCode?: string;
+            providerReference?: string;
+            /** Format: date-time */
+            settledAt?: string;
+            /** Format: date-time */
+            createdAt?: string;
+        };
+        TransactionPageResponse: {
+            items?: components["schemas"]["TransactionItemDto"][];
+            /** Format: int32 */
+            page?: number;
+            /** Format: int32 */
+            size?: number;
+            /** Format: int64 */
+            totalElements?: number;
+            /** Format: int32 */
+            totalPages?: number;
+            /** Format: int64 */
+            totalInflowMinor?: number;
+            /** Format: int64 */
+            totalOutflowMinor?: number;
+            /** Format: int64 */
+            netMinor?: number;
+        };
+        ReceiptLedgerLineDto: {
+            accountLabel?: string;
+            accountType?: string;
+            direction?: string;
+            /** Format: int64 */
+            amountMinor?: number;
+            currencyCode?: string;
+        };
+        TransactionReceiptResponse: {
+            /** Format: uuid */
+            id?: string;
+            referenceCode?: string;
+            transactionType?: string;
+            scope?: string;
+            direction?: string;
+            category?: string;
+            title?: string;
+            destinationName?: string;
+            destinationSubtitle?: string;
+            status?: string;
+            /** Format: int64 */
+            amountMinor?: number;
+            /** Format: int64 */
+            signedAmountMinor?: number;
+            /** Format: int64 */
+            feeMinor?: number;
+            currencyCode?: string;
+            description?: string;
+            providerReference?: string;
+            /** Format: date-time */
+            settledAt?: string;
+            /** Format: date-time */
+            createdAt?: string;
+            ledgerEntries?: components["schemas"]["ReceiptLedgerLineDto"][];
         };
         SystemHealthResponse: {
             status?: string;
@@ -1240,6 +1582,65 @@ export interface components {
             totalRuleCount?: number;
             rules?: components["schemas"]["SplitRuleResponse"][];
             availableDestinations?: components["schemas"]["DestinationOptionDto"][];
+        };
+        NotificationListResponse: {
+            /** Format: int64 */
+            unreadCount?: number;
+            items?: components["schemas"]["NotificationItemDto"][];
+        };
+        DashboardSummaryResponse: {
+            currencyCode?: string;
+            kycStatus?: string;
+            salaryAccountProvisioned?: boolean;
+            salaryAccount?: components["schemas"]["SalaryAccountSummary"];
+            /** Format: int64 */
+            salaryAccountBalanceMinor?: number;
+            /** Format: int64 */
+            unallocatedSalaryMinor?: number;
+            /** Format: int64 */
+            pendingPayoutMinor?: number;
+            /** Format: int64 */
+            totalInWalletsMinor?: number;
+            /** Format: int32 */
+            activeWalletCount?: number;
+            /** Format: int32 */
+            targetWalletCount?: number;
+            /** Format: int64 */
+            salaryBaselineMinor?: number;
+            /** Format: int64 */
+            projectedSplitAllocationMinor?: number;
+            /** Format: int64 */
+            projectedWalletAllocationMinor?: number;
+            /** Format: int64 */
+            projectedBeneficiaryAllocationMinor?: number;
+            /** Format: int64 */
+            projectedRemainderMinor?: number;
+            /** Format: int32 */
+            projectedAllocationPercent?: number;
+            /** Format: int32 */
+            activeSplitRuleCount?: number;
+            fundStatus?: string;
+            salaryExpectedButNotReceived?: boolean;
+            /** Format: int64 */
+            totalConfirmedSalaryMinor?: number;
+            /** Format: int32 */
+            monthOverMonthChangePercent?: number;
+            monthlyCashFlow?: components["schemas"]["MonthlyCashFlowPoint"][];
+            topWallets?: components["schemas"]["WalletSummaryResponse"][];
+            recentTransactions?: components["schemas"]["TransactionItemDto"][];
+            /** Format: int64 */
+            unreadNotificationCount?: number;
+            recentNotifications?: components["schemas"]["NotificationItemDto"][];
+        };
+        MonthlyCashFlowPoint: {
+            monthKey?: string;
+            monthLabel?: string;
+            /** Format: int64 */
+            salaryInflowMinor?: number;
+            /** Format: int64 */
+            walletAllocatedMinor?: number;
+            /** Format: int64 */
+            beneficiaryPaidMinor?: number;
         };
         BankDto: {
             code?: string;
@@ -1516,6 +1917,74 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["SalaryAccountSummary"];
+                };
+            };
+        };
+    };
+    changePassword: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ChangePasswordRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["MessageResponse"];
+                };
+            };
+        };
+    };
+    markRead: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                notificationId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["NotificationItemDto"];
+                };
+            };
+        };
+    };
+    markAllRead: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": {
+                        [key: string]: unknown;
+                    };
                 };
             };
         };
@@ -2088,6 +2557,94 @@ export interface operations {
             };
         };
     };
+    getProfile: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ProfileSettingsResponse"];
+                };
+            };
+        };
+    };
+    updateProfile_1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateProfileSettingsRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ProfileSettingsResponse"];
+                };
+            };
+        };
+    };
+    getPreferences: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["NotificationPreferenceDto"];
+                };
+            };
+        };
+    };
+    updatePreferences: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateNotificationPreferencesRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["NotificationPreferenceDto"];
+                };
+            };
+        };
+    };
     getBeneficiary: {
         parameters: {
             query?: never;
@@ -2208,6 +2765,126 @@ export interface operations {
             };
         };
     };
+    listTransactions: {
+        parameters: {
+            query?: {
+                scope?: string;
+                status?: string;
+                search?: string;
+                from?: string;
+                to?: string;
+                page?: number;
+                size?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["TransactionPageResponse"];
+                };
+            };
+        };
+    };
+    getReceipt: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                transactionId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["TransactionReceiptResponse"];
+                };
+            };
+        };
+    };
+    downloadReceiptPdf: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                transactionId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": string;
+                };
+            };
+        };
+    };
+    exportStatementPdf: {
+        parameters: {
+            query?: {
+                from?: string;
+                to?: string;
+                scope?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": string;
+                };
+            };
+        };
+    };
+    exportStatementCsv: {
+        parameters: {
+            query?: {
+                from?: string;
+                to?: string;
+                scope?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": string;
+                };
+            };
+        };
+    };
     health: {
         parameters: {
             query?: never;
@@ -2314,6 +2991,28 @@ export interface operations {
             };
         };
     };
+    exportData: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+        };
+    };
     getStatus: {
         parameters: {
             query?: never;
@@ -2334,6 +3033,28 @@ export interface operations {
             };
         };
     };
+    listNotifications: {
+        parameters: {
+            query?: {
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["NotificationListResponse"];
+                };
+            };
+        };
+    };
     getStatus_1: {
         parameters: {
             query?: never;
@@ -2350,6 +3071,28 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["KycSummaryResponse"];
+                };
+            };
+        };
+    };
+    getSummary: {
+        parameters: {
+            query?: {
+                months?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["DashboardSummaryResponse"];
                 };
             };
         };
