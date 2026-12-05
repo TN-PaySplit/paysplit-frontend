@@ -53,6 +53,7 @@ import {
 import { downloadStatementCsv } from "@/features/transactions/hooks";
 import { ApiError } from "@/lib/api/problem-detail";
 import { formatKoboToNaira } from "@/lib/money";
+import { getErrorMessage, toast } from "@/lib/toast";
 
 function mapKycStatusToBadge(status?: string): StatusBadgeVariant {
   switch (status) {
@@ -138,9 +139,17 @@ function DashboardInner() {
     try {
       await navigator.clipboard.writeText(accountNumber);
       setCopiedAccount(true);
+      toast.success({
+        title: "Account number copied",
+        description: "Virtual salary account number copied to clipboard.",
+      });
       setTimeout(() => setCopiedAccount(false), 2000);
     } catch {
       setCopiedAccount(false);
+      toast.error({
+        title: "Clipboard unavailable",
+        description: "Could not copy account number automatically.",
+      });
     }
   };
 
@@ -148,8 +157,15 @@ function DashboardInner() {
     setExportingCsv(true);
     try {
       await downloadStatementCsv({ scope: "ALL" });
-    } catch {
-      // handled cleanly
+      toast.success({
+        title: "Statement exported",
+        description: "Your CSV transaction statement has been downloaded.",
+      });
+    } catch (err) {
+      toast.error({
+        title: "Export failed",
+        description: getErrorMessage(err, "Could not export CSV statement."),
+      });
     } finally {
       setExportingCsv(false);
     }

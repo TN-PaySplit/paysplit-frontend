@@ -48,6 +48,7 @@ import {
 import { formatBpsToPercent } from "@/features/splits/schemas";
 import { ApiError } from "@/lib/api/problem-detail";
 import { formatKoboToNaira } from "@/lib/money";
+import { getErrorMessage, toast } from "@/lib/toast";
 
 function formatRuleDate(iso?: string): string {
   if (!iso) {
@@ -80,7 +81,6 @@ export default function SplitRulesPage() {
   const [editingRule, setEditingRule] = useState<SplitRule | null>(null);
   const [deletingRule, setDeletingRule] = useState<SplitRule | null>(null);
   const [runNowOpen, setRunNowOpen] = useState(false);
-  const [actionFeedback, setActionFeedback] = useState<string | null>(null);
 
   useEffect(() => {
     if (meQuery.isError) {
@@ -123,14 +123,17 @@ export default function SplitRulesPage() {
       return;
     }
     const nextStatus = rule.status === "ACTIVE" ? "PAUSED" : "ACTIVE";
-    setActionFeedback(null);
     try {
       await toggleStatusMutation.mutateAsync({ ruleId: rule.id, status: nextStatus });
-      setActionFeedback(
-        `${rule.name} is now ${nextStatus === "ACTIVE" ? "active" : "paused"}.`
-      );
-    } catch {
-      // Mutation error banner renders below.
+      toast.success({
+        title: nextStatus === "ACTIVE" ? "Split rule resumed" : "Split rule paused",
+        description: `${rule.name} is now ${nextStatus === "ACTIVE" ? "active" : "paused"}.`,
+      });
+    } catch (err) {
+      toast.error({
+        title: "Could not update split rule",
+        description: getErrorMessage(err, "Unable to update split rule status."),
+      });
     }
   };
 
@@ -138,13 +141,18 @@ export default function SplitRulesPage() {
     if (!deletingRule?.id) {
       return;
     }
-    setActionFeedback(null);
     try {
       await deleteMutation.mutateAsync(deletingRule.id);
-      setActionFeedback(`Deleted split rule "${deletingRule.name}".`);
+      toast.success({
+        title: "Split rule deleted",
+        description: `Deleted "${deletingRule.name}".`,
+      });
       setDeletingRule(null);
-    } catch {
-      // Mutation error renders in confirm dialog.
+    } catch (err) {
+      toast.error({
+        title: "Could not delete split rule",
+        description: getErrorMessage(err, "Unable to delete split rule."),
+      });
     }
   };
 
@@ -222,25 +230,6 @@ export default function SplitRulesPage() {
           />
         ) : (
           <SurfaceFrame className="space-y-6">
-            {actionFeedback ? (
-              <div
-                role="status"
-                className="rounded-xl border border-success-accent/30 bg-success-bg px-4 py-2.5 text-sm font-medium text-success-text"
-              >
-                {actionFeedback}
-              </div>
-            ) : null}
-
-            {toggleStatusMutation.isError ? (
-              <ErrorBanner
-                message={
-                  toggleStatusMutation.error instanceof ApiError
-                    ? toggleStatusMutation.error.message
-                    : "Unable to update split rule status."
-                }
-              />
-            ) : null}
-
             <SplitAllocationBar
               overview={overview}
               onRunNowClick={() => setRunNowOpen(true)}
@@ -550,17 +539,6 @@ export default function SplitRulesPage() {
               executions will remain intact in your Split History.
             </DialogDescription>
           </DialogHeader>
-
-          {deleteMutation.isError ? (
-            <div
-              role="alert"
-              className="rounded-xl border border-danger-accent/25 bg-danger-bg px-3.5 py-2.5 text-sm text-danger-text"
-            >
-              {deleteMutation.error instanceof ApiError
-                ? deleteMutation.error.message
-                : "Could not delete split rule."}
-            </div>
-          ) : null}
 
           <DialogFooter className="mt-4 sm:justify-between">
             <Button

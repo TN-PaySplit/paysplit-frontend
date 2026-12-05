@@ -22,6 +22,7 @@ import {
 import { formatBpsToPercent } from "@/features/splits/schemas";
 import { ApiError } from "@/lib/api/problem-detail";
 import { formatKoboToNaira } from "@/lib/money";
+import { getErrorMessage, toast } from "@/lib/toast";
 
 interface RunNowModalProps {
   open: boolean;
@@ -44,10 +45,19 @@ function RunNowModalBody({ onClose, onCompleted }: Omit<RunNowModalProps, "open"
         salaryDepositId: preview?.targetSalaryDepositId,
         idempotencyKey,
       });
+      toast.success({
+        title: "Split execution submitted",
+        description: `Allocated ${formatKoboToNaira(detail.totalAllocatedMinor ?? 0, {
+          currency: detail.currencyCode ?? "NGN",
+        })}.`,
+      });
       setResult(detail);
       onCompleted?.(detail);
-    } catch {
-      // Inline error handled below.
+    } catch (err) {
+      toast.error({
+        title: "Split execution failed",
+        description: getErrorMessage(err, "Could not execute manual split right now."),
+      });
     }
   };
 
@@ -192,17 +202,6 @@ function RunNowModalBody({ onClose, onCompleted }: Omit<RunNowModalProps, "open"
               </div>
             </div>
           )}
-
-          {executeRunNow.isError ? (
-            <div
-              role="alert"
-              className="rounded-xl border border-danger-accent/25 bg-danger-bg px-3.5 py-2.5 text-sm text-danger-text"
-            >
-              {executeRunNow.error instanceof ApiError
-                ? executeRunNow.error.message
-                : "Could not execute manual split right now."}
-            </div>
-          ) : null}
 
           <DialogFooter className="border-t border-gray-100 pt-4 sm:justify-between">
             <Button type="button" variant="outline" size="md" onClick={onClose}>

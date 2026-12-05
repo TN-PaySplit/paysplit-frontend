@@ -4,13 +4,12 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { Briefcase, Landmark, SlidersHorizontal, Users, X } from "lucide-react";
 import { useEffect } from "react";
 import { useForm } from "react-hook-form";
-import { ErrorBanner } from "@/components/shared/state-primitives";
 import { Button } from "@/components/ui/button";
 import { FormFieldError, Input, Label } from "@/components/ui/input";
 import { useUpdateSalarySchedule } from "@/features/onboarding/hooks";
 import { salaryScheduleSchema, type SalaryScheduleFormValues } from "@/features/onboarding/schemas";
-import { ApiError } from "@/lib/api/problem-detail";
 import { parseNairaInputToKobo } from "@/lib/money";
+import { getErrorMessage, toast } from "@/lib/toast";
 import { cn } from "@/lib/utils";
 
 interface SalarySetupModalProps {
@@ -94,13 +93,18 @@ export function SalarySetupModal({
         expectedSalaryMinor: kobo,
         expectedSalaryDay: values.expectedSalaryDay,
       });
+      toast.success({
+        title: "Salary schedule saved",
+        description: "Expected payday and salary baseline updated.",
+      });
       onClose();
-    } catch {
-      // Error surfaced via updateSchedule.error
+    } catch (err) {
+      toast.error({
+        title: "Could not save salary schedule",
+        description: getErrorMessage(err, "Unable to save salary schedule."),
+      });
     }
   };
-
-  const apiError = updateSchedule.error instanceof ApiError ? updateSchedule.error : null;
 
   return (
     <div
@@ -169,8 +173,6 @@ export function SalarySetupModal({
         </div>
 
         <form onSubmit={handleSubmit(onSubmit)} noValidate className="mt-5 space-y-4">
-          {apiError ? <ErrorBanner title="Could not save salary schedule" message={apiError.message} /> : null}
-
           <h3 className="text-sm font-semibold text-black">Salary Income Source</h3>
 
           <div>

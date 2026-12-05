@@ -29,6 +29,7 @@ import {
   type UpdateBeneficiaryFormValues,
 } from "@/features/destinations/schemas";
 import { ApiError } from "@/lib/api/problem-detail";
+import { getErrorMessage, toast } from "@/lib/toast";
 
 interface BeneficiaryFormModalProps {
   open: boolean;
@@ -88,21 +89,21 @@ function CreateBeneficiaryBody({
         category: values.category,
         narration: values.narration?.trim() || undefined,
       });
+      toast.success({
+        title: "Beneficiary added",
+        description: `${resolvedAccountName ?? "Recipient"} saved for salary payouts.`,
+      });
       if (created.id) {
         onSaved?.(created.id);
       }
       onClose();
-    } catch {
-      // Mutation error banner rendered inline.
+    } catch (err) {
+      toast.error({
+        title: "Could not save beneficiary",
+        description: getErrorMessage(err, "Please check bank account details."),
+      });
     }
   };
-
-  const apiError =
-    createBeneficiary.error instanceof ApiError
-      ? createBeneficiary.error.message
-      : createBeneficiary.error
-        ? "Could not save beneficiary. Please check account details."
-        : null;
 
   const resolveError =
     resolveQuery.error instanceof ApiError
@@ -113,14 +114,6 @@ function CreateBeneficiaryBody({
 
   return (
     <form onSubmit={handleSubmit(onSubmit)} className="mt-5 space-y-4" noValidate>
-      {apiError ? (
-        <div
-          role="alert"
-          className="rounded-xl border border-danger-accent/25 bg-danger-bg px-3.5 py-2.5 text-sm text-danger-text"
-        >
-          {apiError}
-        </div>
-      ) : null}
 
       <div>
         <Label htmlFor="beneficiary-bank">Bank Name *</Label>
@@ -264,32 +257,24 @@ function EditBeneficiaryBody({
         narration: values.narration?.trim() || undefined,
         status: values.status,
       });
+      toast.success({
+        title: "Beneficiary updated",
+        description: `${beneficiary.accountName ?? "Beneficiary"} details updated.`,
+      });
       if (updated.id) {
         onSaved?.(updated.id);
       }
       onClose();
-    } catch {
-      // Mutation error banner rendered inline.
+    } catch (err) {
+      toast.error({
+        title: "Could not update beneficiary",
+        description: getErrorMessage(err, "Unable to update beneficiary details."),
+      });
     }
   };
 
-  const apiError =
-    updateBeneficiary.error instanceof ApiError
-      ? updateBeneficiary.error.message
-      : updateBeneficiary.error
-        ? "Could not update beneficiary."
-        : null;
-
   return (
     <form onSubmit={handleSubmit(onSubmit)} className="mt-5 space-y-4" noValidate>
-      {apiError ? (
-        <div
-          role="alert"
-          className="rounded-xl border border-danger-accent/25 bg-danger-bg px-3.5 py-2.5 text-sm text-danger-text"
-        >
-          {apiError}
-        </div>
-      ) : null}
 
       <div className="rounded-xl border border-gray-150 bg-surface-subtle p-3.5 text-sm">
         <p className="font-semibold text-black">{beneficiary.accountName}</p>

@@ -3,7 +3,7 @@
 import { UploadCloud } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
-import { ErrorBanner, LoadingSkeleton } from "@/components/shared/state-primitives";
+import { LoadingSkeleton } from "@/components/shared/state-primitives";
 import { Button } from "@/components/ui/button";
 import { FormFieldError, Input, Label } from "@/components/ui/input";
 import { SegmentedTabs, type SegmentedTabOption } from "@/components/ui/tabs";
@@ -15,6 +15,7 @@ import {
   nigeriaIdentitySchema,
 } from "@/features/onboarding/schemas";
 import { ApiError } from "@/lib/api/problem-detail";
+import { getErrorMessage, toast } from "@/lib/toast";
 import { cn } from "@/lib/utils";
 
 type VerificationRegion = "NG" | "INTL";
@@ -79,12 +80,16 @@ export default function OnboardingKycPage() {
         idValue: idValue.trim(),
       });
       if (response.kycStatus === "APPROVED") {
+        toast.success({ title: "Identity approved", description: response.message });
         router.push("/dashboard");
       } else {
         router.push("/onboarding/liveness");
       }
-    } catch {
-      // Rejection error surfaced cleanly via verifyIdentity.error
+    } catch (err) {
+      toast.error({
+        title: "Identity verification failed",
+        description: getErrorMessage(err, "Unable to verify identity identifier."),
+      });
     }
   };
 
@@ -99,8 +104,6 @@ export default function OnboardingKycPage() {
       </KycWizardShell>
     );
   }
-
-  const apiError = verifyIdentity.error instanceof ApiError ? verifyIdentity.error : null;
 
   return (
     <KycWizardShell
@@ -117,9 +120,6 @@ export default function OnboardingKycPage() {
         </p>
 
         <form onSubmit={handleSubmit} noValidate className="mt-6 space-y-5">
-          {apiError ? (
-            <ErrorBanner title="Identity verification failed" message={apiError.message} />
-          ) : null}
 
           {/* Two-card region radio selector */}
           <div
