@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Inter } from "next/font/google";
 import type { ReactNode } from "react";
 import { QueryProvider } from "@/components/providers/query-provider";
@@ -12,10 +12,55 @@ const inter = Inter({
   display: "swap",
 });
 
+const appUrl =
+  process.env.NEXT_PUBLIC_APP_URL || "https://my-paysplit.vercel.app";
+
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  themeColor: "#33a7f5",
+};
+
 export const metadata: Metadata = {
-  title: "PaySplit — Automated Salary Distribution",
+  metadataBase: new URL(appUrl),
+  applicationName: "PaySplit",
+  title: {
+    default: "PaySplit — Automated Salary Distribution",
+    template: "%s | PaySplit",
+  },
   description:
-    "Automatically distribute confirmed salary payments into purpose-based Wallets and saved Beneficiaries.",
+    "Automatically distribute confirmed salary payments into purpose-based Wallets and saved Beneficiaries with deterministic split rules and transparent settlement tracking.",
+  keywords: [
+    "PaySplit",
+    "salary splitter",
+    "automated salary distribution",
+    "payroll wallet",
+    "personal finance",
+    "Nigeria fintech",
+    "split rules",
+    "beneficiary transfers",
+  ],
+  authors: [{ name: "PaySplit" }],
+  creator: "PaySplit",
+  publisher: "PaySplit",
+  openGraph: {
+    type: "website",
+    locale: "en_NG",
+    siteName: "PaySplit",
+    title: "PaySplit — Automated Salary Distribution",
+    description:
+      "Automatically distribute confirmed salary payments into purpose-based Wallets and saved Beneficiaries.",
+  },
+  twitter: {
+    card: "summary",
+    title: "PaySplit — Automated Salary Distribution",
+    description:
+      "Automatically distribute confirmed salary payments into purpose-based Wallets and saved Beneficiaries.",
+  },
+  robots: {
+    index: true,
+    follow: true,
+  },
 };
 
 export default function RootLayout({ children }: { children: ReactNode }) {
