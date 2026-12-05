@@ -6,7 +6,7 @@ import "sileo/styles.css";
 export function ToastProvider() {
   return (
     <Toaster
-      position="top-right"
+      position="top-center"
       theme="light"
       options={{
         fill: "#0F172A",
