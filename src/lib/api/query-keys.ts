@@ -39,12 +39,17 @@ export const queryKeys = {
     runNowPreview: ["splits", "run-now-preview"] as const,
   },
   transactions: {
+    root: ["transactions"] as const,
     list: (filters: Record<string, string | number | undefined>) =>
       ["transactions", filters] as const,
     detail: (id: string) => ["transactions", id] as const,
   },
   dashboard: {
     summary: ["dashboard", "summary"] as const,
+    summaryMonths: (months = 6) => ["dashboard", "summary", { months }] as const,
+  },
+  profile: {
+    detail: ["profile", "detail"] as const,
   },
   notifications: {
     list: ["notifications"] as const,

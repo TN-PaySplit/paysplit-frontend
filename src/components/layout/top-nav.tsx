@@ -31,6 +31,8 @@ export interface TopNavProps {
   hasUnreadNotifications?: boolean;
   onSearchClick?: () => void;
   onNotificationClick?: () => void;
+  notificationSlot?: React.ReactNode;
+  searchSlot?: React.ReactNode;
   profileHref?: string;
 }
 
@@ -53,6 +55,8 @@ export function TopNav({
   hasUnreadNotifications = false,
   onSearchClick,
   onNotificationClick,
+  notificationSlot,
+  searchSlot,
   profileHref,
 }: TopNavProps) {
   const pathname = usePathname() ?? "";
@@ -95,29 +99,33 @@ export function TopNav({
         </nav>
 
         <div className="flex items-center gap-2">
-          <button
-            type="button"
-            onClick={onSearchClick}
-            aria-label="Search"
-            className="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-gray-150 bg-white text-gray-700 hover:bg-gray-50 hover:text-black focus-visible:outline-2 focus-visible:outline-brand-600"
-          >
-            <Search className="h-4 w-4" aria-hidden="true" />
-          </button>
+          {searchSlot ?? (
+            <button
+              type="button"
+              onClick={onSearchClick}
+              aria-label="Search"
+              className="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-gray-150 bg-white text-gray-700 hover:bg-gray-50 hover:text-black focus-visible:outline-2 focus-visible:outline-brand-600"
+            >
+              <Search className="h-4 w-4" aria-hidden="true" />
+            </button>
+          )}
 
-          <button
-            type="button"
-            onClick={onNotificationClick}
-            aria-label={hasUnreadNotifications ? "Notifications (unread)" : "Notifications"}
-            className="relative inline-flex h-9 w-9 items-center justify-center rounded-xl border border-gray-150 bg-white text-gray-700 hover:bg-gray-50 hover:text-black focus-visible:outline-2 focus-visible:outline-brand-600"
-          >
-            <Bell className="h-4 w-4" aria-hidden="true" />
-            {hasUnreadNotifications ? (
-              <span
-                aria-hidden="true"
-                className="absolute top-2 right-2 h-1.5 w-1.5 rounded-full bg-danger-accent"
-              />
-            ) : null}
-          </button>
+          {notificationSlot ?? (
+            <button
+              type="button"
+              onClick={onNotificationClick}
+              aria-label={hasUnreadNotifications ? "Notifications (unread)" : "Notifications"}
+              className="relative inline-flex h-9 w-9 items-center justify-center rounded-xl border border-gray-150 bg-white text-gray-700 hover:bg-gray-50 hover:text-black focus-visible:outline-2 focus-visible:outline-brand-600"
+            >
+              <Bell className="h-4 w-4" aria-hidden="true" />
+              {hasUnreadNotifications ? (
+                <span
+                  aria-hidden="true"
+                  className="absolute top-2 right-2 h-1.5 w-1.5 rounded-full bg-danger-accent"
+                />
+              ) : null}
+            </button>
+          )}
 
           <Link
             href={resolvedProfileHref}
