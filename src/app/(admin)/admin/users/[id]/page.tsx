@@ -3,7 +3,7 @@
 import * as React from "react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
-import { ArrowLeft, CheckCircle2, Coins, ShieldAlert, UserCheck, UserX } from "lucide-react";
+import { ArrowLeft, Coins, ShieldAlert, UserCheck, UserX } from "lucide-react";
 import { AdminPortalShell } from "@/components/layout/admin-portal-shell";
 import { PageHeader } from "@/components/layout/page-header";
 import { EmptyState, ErrorBanner, LoadingSkeleton } from "@/components/shared/state-primitives";
@@ -38,8 +38,8 @@ import {
   mapAdminKycBadge,
   mapAdminOperationBadge,
 } from "@/features/admin/utils";
-import { ApiError } from "@/lib/api/problem-detail";
 import { formatKoboToNaira } from "@/lib/money";
+import { getErrorMessage, toast } from "@/lib/toast";
 
 function AdminUserDetailContent({ userId }: { userId: string }) {
   const detailQuery = useAdminUserDetail(userId);
@@ -52,8 +52,6 @@ function AdminUserDetailContent({ userId }: { userId: string }) {
     null
   );
   const [actionReason, setActionReason] = React.useState("");
-  const [feedbackMessage, setFeedbackMessage] = React.useState<string | null>(null);
-  const [actionError, setActionError] = React.useState<string | null>(null);
 
   if (detailQuery.isLoading) {
     return <LoadingSkeleton rows={6} label="Loading customer compliance details" />;
@@ -83,8 +81,6 @@ function AdminUserDetailContent({ userId }: { userId: string }) {
 
   const handleConfirmStatusToggle = async (e: React.FormEvent) => {
     e.preventDefault();
-    setActionError(null);
-    setFeedbackMessage(null);
     try {
       const nextActive = !user.active;
       await statusMutation.mutateAsync({
@@ -93,23 +89,28 @@ function AdminUserDetailContent({ userId }: { userId: string }) {
       });
       setStatusDialogOpen(false);
       setActionReason("");
-      setFeedbackMessage(
-        nextActive
+      toast.success({
+        title: nextActive ? "Customer reactivated" : "Customer suspended",
+        description: nextActive
           ? "Customer account reactivated and audit log updated."
-          : "Customer account suspended and all active sessions revoked."
-      );
+          : "Customer account suspended and all active sessions revoked.",
+      });
     } catch (err) {
-      setActionError(err instanceof ApiError ? err.message : "Failed to update account status");
+      toast.error({
+        title: "Action failed",
+        description: getErrorMessage(err, "Failed to update account status."),
+      });
     }
   };
 
   const handleConfirmKycReview = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!kycDialogDecision) return;
-    setActionError(null);
-    setFeedbackMessage(null);
     if (kycDialogDecision === "REJECT" && actionReason.trim().length < 5) {
-      setActionError("Please enter a clear rejection reason (at least 5 characters).");
+      toast.error({
+        title: "Rejection reason required",
+        description: "Please enter a clear rejection reason (at least 5 characters).",
+      });
       return;
     }
     try {
@@ -119,13 +120,18 @@ function AdminUserDetailContent({ userId }: { userId: string }) {
       });
       setKycDialogDecision(null);
       setActionReason("");
-      setFeedbackMessage(
-        kycDialogDecision === "APPROVE"
-          ? "Customer KYC approved and virtual salary account provisioned."
-          : "Customer KYC marked rejected and notification sent."
-      );
+      toast.success({
+        title: kycDialogDecision === "APPROVE" ? "Customer KYC approved" : "Customer KYC rejected",
+        description:
+          kycDialogDecision === "APPROVE"
+            ? "Virtual salary account provisioned."
+            : "Notification sent to customer.",
+      });
     } catch (err) {
-      setActionError(err instanceof ApiError ? err.message : "Failed to submit KYC review");
+      toast.error({
+        title: "Review failed",
+        description: getErrorMessage(err, "Failed to submit KYC review."),
+      });
     }
   };
 
@@ -157,7 +163,6 @@ function AdminUserDetailContent({ userId }: { userId: string }) {
               variant={user.active ? "destructive" : "brandOutline"}
               size="md"
               onClick={() => {
-                setActionError(null);
                 setActionReason("");
                 setStatusDialogOpen(true);
               }}
@@ -177,16 +182,6 @@ function AdminUserDetailContent({ userId }: { userId: string }) {
           </div>
         }
       />
-
-      {feedbackMessage ? (
-        <div
-          role="status"
-          className="flex items-center gap-2 rounded-2xl border border-success-accent/30 bg-success-bg px-4 py-3 text-sm font-medium text-success-text"
-        >
-          <CheckCircle2 className="h-4 w-4 shrink-0" aria-hidden="true" />
-          <span>{feedbackMessage}</span>
-        </div>
-      ) : null}
 
       <SurfaceFrame>
         <div className="grid gap-5 lg:grid-cols-2">
@@ -250,7 +245,6 @@ function AdminUserDetailContent({ userId }: { userId: string }) {
                   variant="brandOutline"
                   size="sm"
                   onClick={() => {
-                    setActionError(null);
                     setActionReason("");
                     setKycDialogDecision("APPROVE");
                   }}
@@ -261,7 +255,6 @@ function AdminUserDetailContent({ userId }: { userId: string }) {
                   variant="outline"
                   size="sm"
                   onClick={() => {
-                    setActionError(null);
                     setActionReason("");
                     setKycDialogDecision("REJECT");
                   }}
@@ -514,11 +507,6 @@ function AdminUserDetailContent({ userId }: { userId: string }) {
           targetUserId={userId}
           targetUserName={`${user.firstName} ${user.lastName}`}
           defaultSenderName={user.salaryAccount.employerName}
-          onSuccess={(result) =>
-            setFeedbackMessage(
-              `Credited ${formatKoboToNaira(result.amountMinor ?? 0)} (${result.providerReference}) — Status: ${result.status}.`
-            )
-          }
         />
       ) : null}
 
@@ -535,7 +523,6 @@ function AdminUserDetailContent({ userId }: { userId: string }) {
             </DialogDescription>
           </DialogHeader>
           <form onSubmit={handleConfirmStatusToggle} className="mt-4 space-y-4">
-            {actionError ? <ErrorBanner title="Action failed" message={actionError} /> : null}
             <div>
               <Label htmlFor="status-reason">Audit Reason (optional)</Label>
               <Input
@@ -582,7 +569,6 @@ function AdminUserDetailContent({ userId }: { userId: string }) {
             </DialogDescription>
           </DialogHeader>
           <form onSubmit={handleConfirmKycReview} className="mt-4 space-y-4">
-            {actionError ? <ErrorBanner title="Review failed" message={actionError} /> : null}
             <div>
               <Label htmlFor="kyc-reason">
                 {kycDialogDecision === "REJECT" ? "Rejection Reason (required)" : "Review Notes"}

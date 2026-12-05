@@ -19,8 +19,8 @@ import {
   moveToSalarySchema,
   type MoveToSalaryFormValues,
 } from "@/features/destinations/schemas";
-import { ApiError } from "@/lib/api/problem-detail";
 import { formatKoboToNaira, parseNairaInputToKobo } from "@/lib/money";
+import { getErrorMessage, toast } from "@/lib/toast";
 
 interface MoveToSalaryModalProps {
   open: boolean;
@@ -66,19 +66,22 @@ function MoveToSalaryBody({
         idempotencyKey,
         description: values.description?.trim() || undefined,
       });
+      toast.success({
+        title: "Moved to Salary Account",
+        description: `${formatKoboToNaira(amountMinor)} transferred from ${walletName}.`,
+      });
       onMoved?.();
       onClose();
-    } catch {
-      // Inline error banner handles display.
+    } catch (err) {
+      toast.error({
+        title: "Transfer failed",
+        description: getErrorMessage(
+          err,
+          "Unable to transfer funds back to your salary account right now."
+        ),
+      });
     }
   };
-
-  const apiError =
-    moveToSalary.error instanceof ApiError
-      ? moveToSalary.error.message
-      : moveToSalary.error
-        ? "Unable to transfer funds back to your salary account right now."
-        : null;
 
   return (
     <form onSubmit={handleSubmit(onSubmit)} className="mt-5 space-y-4" noValidate>
@@ -88,15 +91,6 @@ function MoveToSalaryBody({
           {formatKoboToNaira(availableBalanceMinor)}
         </span>
       </div>
-
-      {apiError ? (
-        <div
-          role="alert"
-          className="rounded-xl border border-danger-accent/25 bg-danger-bg px-3.5 py-2.5 text-sm text-danger-text"
-        >
-          {apiError}
-        </div>
-      ) : null}
 
       <div>
         <div className="flex items-center justify-between">

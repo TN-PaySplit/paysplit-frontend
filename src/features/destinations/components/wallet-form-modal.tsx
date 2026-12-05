@@ -24,8 +24,8 @@ import {
   type BackendWalletCategory,
   type WalletFormValues,
 } from "@/features/destinations/schemas";
-import { ApiError } from "@/lib/api/problem-detail";
 import { parseNairaInputToKobo } from "@/lib/money";
+import { getErrorMessage, toast } from "@/lib/toast";
 
 interface WalletFormModalProps {
   open: boolean;
@@ -94,6 +94,10 @@ function WalletFormBody({
           accentColor: values.accentColor,
           targetAmountMinor,
         });
+        toast.success({
+          title: "Wallet updated",
+          description: `${values.name.trim()} changes saved.`,
+        });
         onSaved?.(updated.id ?? wallet.id);
       } else {
         const created: WalletSummary = await createWallet.mutateAsync({
@@ -102,33 +106,25 @@ function WalletFormBody({
           accentColor: values.accentColor,
           targetAmountMinor,
         });
+        toast.success({
+          title: "Wallet created",
+          description: `${values.name.trim()} is ready for salary allocations.`,
+        });
         if (created.id) {
           onSaved?.(created.id);
         }
       }
       onClose();
-    } catch {
-      // Mutation error state is rendered inline below.
+    } catch (err) {
+      toast.error({
+        title: isEditing ? "Could not update wallet" : "Could not create wallet",
+        description: getErrorMessage(err, "Could not save wallet. Please try again."),
+      });
     }
   };
 
-  const apiError =
-    activeMutation.error instanceof ApiError
-      ? activeMutation.error.message
-      : activeMutation.error
-        ? "Could not save wallet. Please try again."
-        : null;
-
   return (
     <form onSubmit={handleSubmit(onSubmit)} className="mt-5 space-y-5" noValidate>
-      {apiError ? (
-        <div
-          role="alert"
-          className="rounded-xl border border-danger-accent/25 bg-danger-bg px-3.5 py-2.5 text-sm text-danger-text"
-        >
-          {apiError}
-        </div>
-      ) : null}
 
       <div className="grid gap-4 sm:grid-cols-2">
         <div>

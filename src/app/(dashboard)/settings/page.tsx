@@ -44,10 +44,10 @@ import {
 } from "@/features/settings/schemas";
 import { ApiError } from "@/lib/api/problem-detail";
 import { formatKoboToNaira } from "@/lib/money";
+import { getErrorMessage, toast } from "@/lib/toast";
 
 function ProfileFormSection({ profile }: { profile: ProfileSettings }) {
   const updateProfile = useUpdateProfileSettings();
-  const [savedNotice, setSavedNotice] = useState(false);
 
   const {
     register,
@@ -64,7 +64,6 @@ function ProfileFormSection({ profile }: { profile: ProfileSettings }) {
   });
 
   const onSubmit = async (values: ProfileSettingsFormValues) => {
-    setSavedNotice(false);
     try {
       await updateProfile.mutateAsync({
         firstName: values.firstName.trim(),
@@ -72,9 +71,15 @@ function ProfileFormSection({ profile }: { profile: ProfileSettings }) {
         phoneNumber: values.phoneNumber?.trim() || undefined,
         timezone: values.timezone,
       });
-      setSavedNotice(true);
-    } catch {
-      // Inline error handled below.
+      toast.success({
+        title: "Profile updated",
+        description: "Personal details and timezone preferences saved.",
+      });
+    } catch (err) {
+      toast.error({
+        title: "Could not save profile",
+        description: getErrorMessage(err, "Unable to save profile settings."),
+      });
     }
   };
 
@@ -88,24 +93,6 @@ function ProfileFormSection({ profile }: { profile: ProfileSettings }) {
       </CardHeader>
       <CardContent>
         <form onSubmit={handleSubmit(onSubmit)} className="space-y-4" noValidate>
-          {savedNotice ? (
-            <div
-              role="status"
-              className="border-success-accent/30 bg-success-bg text-success-text rounded-xl border px-3.5 py-2.5 text-sm font-medium"
-            >
-              Profile settings updated.
-            </div>
-          ) : null}
-
-          {updateProfile.isError ? (
-            <ErrorBanner
-              message={
-                updateProfile.error instanceof ApiError
-                  ? updateProfile.error.message
-                  : "Unable to save profile settings."
-              }
-            />
-          ) : null}
 
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <div>
@@ -200,7 +187,6 @@ function ProfileFormSection({ profile }: { profile: ProfileSettings }) {
 
 function NotificationPrefsSection({ prefs }: { prefs: NotificationPreference }) {
   const updatePrefs = useUpdateNotificationPreferences();
-  const [savedNotice, setSavedNotice] = useState(false);
   const [state, setState] = useState({
     emailSalaryReceived: Boolean(prefs.emailSalaryReceived ?? true),
     emailSplitCompleted: Boolean(prefs.emailSplitCompleted ?? true),
@@ -244,12 +230,17 @@ function NotificationPrefsSection({ prefs }: { prefs: NotificationPreference }) 
   ] as const;
 
   const handleSave = async () => {
-    setSavedNotice(false);
     try {
       await updatePrefs.mutateAsync(state);
-      setSavedNotice(true);
-    } catch {
-      // Inline error handled below.
+      toast.success({
+        title: "Preferences saved",
+        description: "Notification preferences updated.",
+      });
+    } catch (err) {
+      toast.error({
+        title: "Save failed",
+        description: getErrorMessage(err, "Could not save notification preferences."),
+      });
     }
   };
 
@@ -262,24 +253,6 @@ function NotificationPrefsSection({ prefs }: { prefs: NotificationPreference }) 
         </CardDescription>
       </CardHeader>
       <CardContent className="space-y-4">
-        {savedNotice ? (
-          <div
-            role="status"
-            className="border-success-accent/30 bg-success-bg text-success-text rounded-xl border px-3.5 py-2.5 text-sm font-medium"
-          >
-            Notification preferences saved.
-          </div>
-        ) : null}
-
-        {updatePrefs.isError ? (
-          <ErrorBanner
-            message={
-              updatePrefs.error instanceof ApiError
-                ? updatePrefs.error.message
-                : "Could not save notification preferences."
-            }
-          />
-        ) : null}
 
         <div className="divide-y divide-gray-100 rounded-xl border border-gray-100 bg-white">
           {toggleItems.map((item) => (
@@ -331,9 +304,7 @@ export default function SettingsPage() {
     "profile" | "salary" | "notifications" | "security"
   >("profile");
   const [salaryModalOpen, setSalaryModalOpen] = useState(false);
-  const [passwordSuccess, setPasswordSuccess] = useState<string | null>(null);
   const [exportingData, setExportingData] = useState(false);
-  const [exportError, setExportError] = useState<string | null>(null);
 
   const {
     register: registerPwd,
@@ -370,26 +341,37 @@ export default function SettingsPage() {
   const profile = profileQuery.data;
 
   const onPasswordSubmit = async (values: ChangePasswordFormValues) => {
-    setPasswordSuccess(null);
     try {
       const res = await changePassword.mutateAsync({
         currentPassword: values.currentPassword,
         newPassword: values.newPassword,
       });
-      setPasswordSuccess(res.message ?? "Password updated successfully.");
+      toast.success({
+        title: "Password updated",
+        description: res.message ?? "Your password has been updated.",
+      });
       resetPwd();
-    } catch {
-      // Inline error handled below.
+    } catch (err) {
+      toast.error({
+        title: "Password update failed",
+        description: getErrorMessage(err, "Could not update password."),
+      });
     }
   };
 
   const handleExportJson = async () => {
     setExportingData(true);
-    setExportError(null);
     try {
       await downloadUserDataExport();
+      toast.success({
+        title: "Data exported",
+        description: "Your JSON data archive has been downloaded.",
+      });
     } catch (err) {
-      setExportError(err instanceof ApiError ? err.message : "Failed to export data.");
+      toast.error({
+        title: "Export failed",
+        description: getErrorMessage(err, "Failed to export data."),
+      });
     } finally {
       setExportingData(false);
     }
@@ -546,25 +528,6 @@ export default function SettingsPage() {
                       className="space-y-4"
                       noValidate
                     >
-                      {passwordSuccess ? (
-                        <div
-                          role="status"
-                          className="border-success-accent/30 bg-success-bg text-success-text rounded-xl border px-3.5 py-2.5 text-sm font-medium"
-                        >
-                          {passwordSuccess}
-                        </div>
-                      ) : null}
-
-                      {changePassword.isError ? (
-                        <ErrorBanner
-                          message={
-                            changePassword.error instanceof ApiError
-                              ? changePassword.error.message
-                              : "Could not update password."
-                          }
-                        />
-                      ) : null}
-
                       <div>
                         <Label htmlFor="pwd-current">Current Password</Label>
                         <PasswordInput
@@ -622,7 +585,6 @@ export default function SettingsPage() {
                     </CardDescription>
                   </CardHeader>
                   <CardContent className="space-y-4">
-                    {exportError ? <ErrorBanner message={exportError} /> : null}
                     <Button
                       type="button"
                       variant="outline"

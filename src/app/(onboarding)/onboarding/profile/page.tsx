@@ -4,7 +4,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useRouter } from "next/navigation";
 import { useEffect } from "react";
 import { useForm, useWatch } from "react-hook-form";
-import { ErrorBanner, LoadingSkeleton } from "@/components/shared/state-primitives";
+import { LoadingSkeleton } from "@/components/shared/state-primitives";
 import { Button } from "@/components/ui/button";
 import { FormFieldError, Input, Label } from "@/components/ui/input";
 import { useCurrentUser } from "@/features/auth/hooks";
@@ -18,6 +18,7 @@ import {
   type ProfileBasicsFormValues,
 } from "@/features/onboarding/schemas";
 import { ApiError } from "@/lib/api/problem-detail";
+import { getErrorMessage, toast } from "@/lib/toast";
 
 export default function OnboardingProfilePage() {
   const router = useRouter();
@@ -81,8 +82,11 @@ export default function OnboardingProfilePage() {
         timezone: country.timezone,
       });
       router.push("/onboarding/kyc");
-    } catch {
-      // Error surfaced via updateProfile.error
+    } catch (err) {
+      toast.error({
+        title: "Could not save profile",
+        description: getErrorMessage(err, "Unable to save your profile details."),
+      });
     }
   };
 
@@ -94,8 +98,6 @@ export default function OnboardingProfilePage() {
     );
   }
 
-  const apiError = updateProfile.error instanceof ApiError ? updateProfile.error : null;
-
   return (
     <KycWizardShell currentStep="profile" userName={user?.firstName ?? "Account"}>
       <div>
@@ -105,7 +107,6 @@ export default function OnboardingProfilePage() {
         </p>
 
         <form onSubmit={handleSubmit(onSubmit)} noValidate className="mt-7 space-y-5">
-          {apiError ? <ErrorBanner title="Could not save profile" message={apiError.message} /> : null}
 
           <div>
             <Label htmlFor="profile-country">Country</Label>

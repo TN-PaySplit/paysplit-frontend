@@ -4,13 +4,13 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useForm } from "react-hook-form";
-import { ErrorBanner } from "@/components/shared/state-primitives";
 import { Button } from "@/components/ui/button";
 import { FormFieldError, Input, Label, PasswordInput } from "@/components/ui/input";
 import { AuthCardShell } from "@/features/auth/components/auth-card-shell";
 import { useLogin } from "@/features/auth/hooks";
 import { loginSchema, type LoginFormValues } from "@/features/auth/schemas";
 import { ApiError } from "@/lib/api/problem-detail";
+import { getErrorMessage, toast } from "@/lib/toast";
 
 export default function CustomerLoginPage() {
   const router = useRouter();
@@ -32,11 +32,14 @@ export default function CustomerLoginPage() {
     } catch (err) {
       if (err instanceof ApiError && err.code === "EMAIL_NOT_VERIFIED") {
         router.push(`/verify-email?email=${encodeURIComponent(values.email.trim())}`);
+        return;
       }
+      toast.error({
+        title: "Sign in failed",
+        description: getErrorMessage(err, "Invalid email address or password."),
+      });
     }
   };
-
-  const apiError = loginMutation.error instanceof ApiError ? loginMutation.error : null;
 
   return (
     <AuthCardShell
@@ -55,9 +58,6 @@ export default function CustomerLoginPage() {
       }
     >
       <form onSubmit={handleSubmit(onSubmit)} noValidate className="space-y-4">
-        {apiError && apiError.code !== "EMAIL_NOT_VERIFIED" ? (
-          <ErrorBanner title="Sign in failed" message={apiError.message} />
-        ) : null}
 
         <div>
           <Label htmlFor="login-email">Email</Label>

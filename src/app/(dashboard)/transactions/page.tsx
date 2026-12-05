@@ -39,6 +39,7 @@ import {
 } from "@/features/transactions/hooks";
 import { ApiError } from "@/lib/api/problem-detail";
 import { formatKoboToNaira } from "@/lib/money";
+import { getErrorMessage, toast } from "@/lib/toast";
 
 function formatDateTime(iso?: string): string {
   if (!iso) {
@@ -67,7 +68,6 @@ export default function TransactionsPage() {
   const [selectedTxId, setSelectedTxId] = useState<string | null>(null);
   const [exportingCsv, setExportingCsv] = useState(false);
   const [exportingPdf, setExportingPdf] = useState(false);
-  const [exportError, setExportError] = useState<string | null>(null);
 
   useEffect(() => {
     if (meQuery.isError) {
@@ -104,15 +104,21 @@ export default function TransactionsPage() {
 
   const handleExportCsv = async () => {
     setExportingCsv(true);
-    setExportError(null);
     try {
       await downloadStatementCsv({
         from: fromDate || undefined,
         to: toDate || undefined,
         scope,
       });
+      toast.success({
+        title: "CSV statement exported",
+        description: "Your transaction statement has been downloaded.",
+      });
     } catch (err) {
-      setExportError(err instanceof ApiError ? err.message : "Could not export CSV statement.");
+      toast.error({
+        title: "Export failed",
+        description: getErrorMessage(err, "Could not export CSV statement."),
+      });
     } finally {
       setExportingCsv(false);
     }
@@ -120,15 +126,21 @@ export default function TransactionsPage() {
 
   const handleExportPdf = async () => {
     setExportingPdf(true);
-    setExportError(null);
     try {
       await downloadStatementPdf({
         from: fromDate || undefined,
         to: toDate || undefined,
         scope,
       });
+      toast.success({
+        title: "PDF statement exported",
+        description: "Your PDF statement has been downloaded.",
+      });
     } catch (err) {
-      setExportError(err instanceof ApiError ? err.message : "Could not export PDF statement.");
+      toast.error({
+        title: "Export failed",
+        description: getErrorMessage(err, "Could not export PDF statement."),
+      });
     } finally {
       setExportingPdf(false);
     }
@@ -170,12 +182,6 @@ export default function TransactionsPage() {
             </>
           }
         />
-
-        {exportError ? (
-          <div className="mb-4">
-            <ErrorBanner message={exportError} />
-          </div>
-        ) : null}
 
         <SurfaceFrame>
           <Card>

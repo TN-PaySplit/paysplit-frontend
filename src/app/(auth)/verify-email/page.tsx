@@ -4,14 +4,14 @@ import { Check, Star } from "lucide-react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useState } from "react";
-import { ErrorBanner, LoadingSkeleton } from "@/components/shared/state-primitives";
+import { LoadingSkeleton } from "@/components/shared/state-primitives";
 import { Button } from "@/components/ui/button";
 import { FormFieldError, Input, Label } from "@/components/ui/input";
 import { AuthCardShell } from "@/features/auth/components/auth-card-shell";
 import { OtpCodeInput } from "@/features/auth/components/otp-code-input";
 import { useResendVerification, useVerifyEmail, type UserProfile } from "@/features/auth/hooks";
 import { LandingHero } from "@/features/marketing/components/landing-hero";
-import { ApiError } from "@/lib/api/problem-detail";
+import { getErrorMessage, toast } from "@/lib/toast";
 
 function WelcomeSunburstRays() {
   return (
@@ -52,7 +52,6 @@ function VerifyEmailContent() {
   const [email, setEmail] = useState(initialEmail);
   const [code, setCode] = useState("");
   const [localError, setLocalError] = useState<string | undefined>();
-  const [resendMessage, setResendMessage] = useState<string | undefined>();
   const [cooldown, setCooldown] = useState(0);
   const [verifiedUser, setVerifiedUser] = useState<UserProfile | null>(null);
 
@@ -150,8 +149,11 @@ function VerifyEmailContent() {
     try {
       const result = await verifyMutation.mutateAsync({ email: email.trim(), code });
       setVerifiedUser(result.user);
-    } catch {
-      // Error surfaced via verifyMutation.error
+    } catch (err) {
+      toast.error({
+        title: "Verification failed",
+        description: getErrorMessage(err, "Invalid or expired verification code."),
+      });
     }
   };
 
@@ -163,14 +165,18 @@ function VerifyEmailContent() {
     }
     try {
       const res = await resendMutation.mutateAsync({ email: email.trim() });
-      setResendMessage(res.message);
+      toast.success({
+        title: "Verification code sent",
+        description: res.message,
+      });
       setCooldown(45);
-    } catch {
-      // Error surfaced via resendMutation.error
+    } catch (err) {
+      toast.error({
+        title: "Could not resend code",
+        description: getErrorMessage(err, "Please try again shortly."),
+      });
     }
   };
-
-  const apiError = verifyMutation.error instanceof ApiError ? verifyMutation.error : null;
 
   return (
     <AuthCardShell
@@ -182,15 +188,6 @@ function VerifyEmailContent() {
       }
     >
       <form onSubmit={handleVerify} noValidate className="space-y-5">
-        {apiError ? <ErrorBanner title="Verification failed" message={apiError.message} /> : null}
-        {resendMessage ? (
-          <p
-            role="status"
-            className="rounded-xl bg-brand-50 px-3.5 py-2.5 text-xs font-medium text-brand-700"
-          >
-            {resendMessage}
-          </p>
-        ) : null}
 
         {!initialEmail ? (
           <div>

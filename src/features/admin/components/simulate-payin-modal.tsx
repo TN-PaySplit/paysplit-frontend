@@ -3,7 +3,6 @@
 import * as React from "react";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
-import { ErrorBanner } from "@/components/shared/state-primitives";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -16,8 +15,8 @@ import {
 import { FormFieldError, Input, Label } from "@/components/ui/input";
 import { useSimulateAdminPayIn, type AdminTestPayIn } from "@/features/admin/hooks";
 import { simulatePayInSchema, type SimulatePayInFormValues } from "@/features/admin/schemas";
-import { ApiError } from "@/lib/api/problem-detail";
-import { parseNairaInputToKobo } from "@/lib/money";
+import { formatKoboToNaira, parseNairaInputToKobo } from "@/lib/money";
+import { getErrorMessage, toast } from "@/lib/toast";
 
 interface SimulatePayInModalProps {
   open: boolean;
@@ -84,14 +83,19 @@ export function SimulatePayInModal({
           notes: values.notes?.trim() || undefined,
         },
       });
+      toast.success({
+        title: "Test salary credited",
+        description: `Credited ${formatKoboToNaira(created.amountMinor ?? 0)} (${created.providerReference}).`,
+      });
       onOpenChange(false);
       onSuccess?.(created);
-    } catch {
-      // Displayed via simulateMutation.error
+    } catch (err) {
+      toast.error({
+        title: "Pay-in simulation failed",
+        description: getErrorMessage(err, "Unable to credit test salary."),
+      });
     }
   };
-
-  const apiError = simulateMutation.error instanceof ApiError ? simulateMutation.error : null;
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -106,10 +110,6 @@ export function SimulatePayInModal({
 
         <form onSubmit={handleSubmit(onSubmit)} noValidate className="mt-4 space-y-4">
           <input type="hidden" {...register("userId")} />
-
-          {apiError ? (
-            <ErrorBanner title="Pay-in simulation failed" message={apiError.message} />
-          ) : null}
 
           <div>
             <Label htmlFor="sim-modal-amount">Amount (NGN)</Label>

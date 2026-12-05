@@ -52,6 +52,7 @@ import {
 import { useOnboardingStatus } from "@/features/onboarding/hooks";
 import { ApiError } from "@/lib/api/problem-detail";
 import { formatKoboToNaira } from "@/lib/money";
+import { getErrorMessage, toast } from "@/lib/toast";
 
 export default function BeneficiaryDetailPage() {
   const params = useParams<{ id: string }>();
@@ -105,9 +106,16 @@ export default function BeneficiaryDetailPage() {
     try {
       await navigator.clipboard.writeText(raw);
       setCopied(true);
+      toast.success({
+        title: "Account number copied",
+        description: "Beneficiary account number copied to clipboard.",
+      });
       setTimeout(() => setCopied(false), 2000);
     } catch {
-      // Clipboard blocked in restricted browser contexts.
+      toast.error({
+        title: "Clipboard unavailable",
+        description: "Could not copy account number automatically.",
+      });
     }
   };
 
@@ -118,8 +126,15 @@ export default function BeneficiaryDetailPage() {
     const nextStatus = beneficiary.status === "PAUSED" ? "ACTIVE" : "PAUSED";
     try {
       await updateBeneficiary.mutateAsync({ status: nextStatus });
-    } catch {
-      // Error surfaced cleanly by query retry / toast state.
+      toast.success({
+        title: nextStatus === "ACTIVE" ? "Beneficiary resumed" : "Beneficiary paused",
+        description: `${beneficiary.accountName ?? "Beneficiary"} is now ${nextStatus === "ACTIVE" ? "active" : "paused"}.`,
+      });
+    } catch (err) {
+      toast.error({
+        title: "Update failed",
+        description: getErrorMessage(err, "Unable to update beneficiary status."),
+      });
     }
   };
 
@@ -129,10 +144,17 @@ export default function BeneficiaryDetailPage() {
     }
     try {
       await deleteBeneficiary.mutateAsync(beneficiary.id);
+      toast.success({
+        title: "Beneficiary removed",
+        description: `${beneficiary.accountName ?? "Beneficiary"} has been removed.`,
+      });
       setDeleteOpen(false);
       router.push("/beneficiaries");
-    } catch {
-      // Keep confirmation dialog open on failure.
+    } catch (err) {
+      toast.error({
+        title: "Could not remove beneficiary",
+        description: getErrorMessage(err, "Unable to remove beneficiary."),
+      });
     }
   };
 
