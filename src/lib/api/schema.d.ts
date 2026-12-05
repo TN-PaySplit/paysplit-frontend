@@ -388,6 +388,54 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/users/{userId}/kyc-review": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["reviewUserKyc"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/settings/change-password": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["changeAdminPassword"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/pay-ins": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["listTestPayIns"];
+        put?: never;
+        post: operations["simulateSalaryPayIn"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/admin/auth/reset-password": {
         parameters: {
             query?: never;
@@ -562,6 +610,38 @@ export interface paths {
         options?: never;
         head?: never;
         patch: operations["updateBeneficiary"];
+        trace?: never;
+    };
+    "/api/v1/admin/users/{userId}/status": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch: operations["updateUserStatus"];
+        trace?: never;
+    };
+    "/api/v1/admin/settings/profile": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch: operations["updateAdminProfile"];
         trace?: never;
     };
     "/api/v1/wallets/{walletId}/activity": {
@@ -868,6 +948,86 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/users": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["listUsers"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/users/{userId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["getUserDetail"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/transactions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["listGlobalTransactions"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/system-status": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["getSystemStatus"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/overview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["getOverview"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/admin/me": {
         parameters: {
             query?: never;
@@ -876,6 +1036,22 @@ export interface paths {
             cookie?: never;
         };
         get: operations["me_1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/audit-logs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["listAuditLogs"];
         put?: never;
         post?: never;
         delete?: never;
@@ -1248,6 +1424,173 @@ export interface components {
             /** Format: email */
             email: string;
         };
+        AdminKycReviewRequest: {
+            decision: string;
+            reason?: string;
+        };
+        AdminBeneficiarySummaryDto: {
+            /** Format: uuid */
+            id?: string;
+            accountName?: string;
+            bankName?: string;
+            maskedAccountNumber?: string;
+            category?: string;
+            status?: string;
+            /** Format: date-time */
+            createdAt?: string;
+        };
+        AdminKycDetailDto: {
+            /** Format: uuid */
+            verificationId?: string;
+            status?: string;
+            regionCode?: string;
+            providerName?: string;
+            idType?: string;
+            idMasked?: string;
+            livenessPassed?: boolean;
+            failureReason?: string;
+            /** Format: date-time */
+            verifiedAt?: string;
+            /** Format: date-time */
+            createdAt?: string;
+        };
+        AdminSalaryAccountDetailDto: {
+            /** Format: uuid */
+            id?: string;
+            providerName?: string;
+            bankName?: string;
+            accountNumber?: string;
+            accountName?: string;
+            currencyCode?: string;
+            status?: string;
+            employerName?: string;
+            /** Format: int64 */
+            expectedSalaryMinor?: number;
+            /** Format: int32 */
+            expectedSalaryDay?: number;
+            /** Format: int64 */
+            currentBalanceMinor?: number;
+            /** Format: date-time */
+            provisionedAt?: string;
+        };
+        AdminSplitRuleSummaryDto: {
+            /** Format: uuid */
+            id?: string;
+            name?: string;
+            destinationType?: string;
+            allocationType?: string;
+            /** Format: int64 */
+            fixedAmountMinor?: number;
+            /** Format: int32 */
+            percentageBps?: number;
+            /** Format: int32 */
+            priority?: number;
+            status?: string;
+        };
+        AdminUserDepositDto: {
+            /** Format: uuid */
+            id?: string;
+            providerName?: string;
+            providerReference?: string;
+            senderName?: string;
+            /** Format: int64 */
+            amountMinor?: number;
+            /** Format: int64 */
+            unallocatedAmountMinor?: number;
+            currencyCode?: string;
+            status?: string;
+            /** Format: date-time */
+            receivedAt?: string;
+        };
+        AdminUserDetailResponse: {
+            /** Format: uuid */
+            id?: string;
+            email?: string;
+            firstName?: string;
+            lastName?: string;
+            phoneNumber?: string;
+            countryCode?: string;
+            currencyCode?: string;
+            timezone?: string;
+            kycStatus?: string;
+            emailVerified?: boolean;
+            active?: boolean;
+            /** Format: date-time */
+            createdAt?: string;
+            latestKyc?: components["schemas"]["AdminKycDetailDto"];
+            salaryAccount?: components["schemas"]["AdminSalaryAccountDetailDto"];
+            wallets?: components["schemas"]["AdminWalletSummaryDto"][];
+            beneficiaries?: components["schemas"]["AdminBeneficiarySummaryDto"][];
+            splitRules?: components["schemas"]["AdminSplitRuleSummaryDto"][];
+            recentDeposits?: components["schemas"]["AdminUserDepositDto"][];
+            recentExecutions?: components["schemas"]["AdminUserExecutionDto"][];
+        };
+        AdminUserExecutionDto: {
+            /** Format: uuid */
+            id?: string;
+            triggerType?: string;
+            /** Format: int64 */
+            baseSalaryMinor?: number;
+            /** Format: int64 */
+            totalAllocatedMinor?: number;
+            /** Format: int64 */
+            remainderMinor?: number;
+            currencyCode?: string;
+            status?: string;
+            /** Format: date-time */
+            startedAt?: string;
+            /** Format: date-time */
+            completedAt?: string;
+        };
+        AdminWalletSummaryDto: {
+            /** Format: uuid */
+            id?: string;
+            name?: string;
+            category?: string;
+            /** Format: int64 */
+            balanceMinor?: number;
+            /** Format: int64 */
+            targetAmountMinor?: number;
+            /** Format: date-time */
+            createdAt?: string;
+        };
+        SimulateSalaryPayInRequest: {
+            /** Format: uuid */
+            userId: string;
+            /** Format: int64 */
+            amountMinor: number;
+            senderName?: string;
+            triggerAutoSplit?: boolean;
+            notes?: string;
+        };
+        AdminTestPayInDto: {
+            /** Format: uuid */
+            id?: string;
+            /** Format: uuid */
+            adminUserId?: string;
+            adminEmail?: string;
+            /** Format: uuid */
+            targetUserId?: string;
+            targetUserName?: string;
+            targetUserEmail?: string;
+            /** Format: uuid */
+            salaryAccountId?: string;
+            /** Format: uuid */
+            salaryDepositId?: string;
+            /** Format: uuid */
+            splitExecutionId?: string;
+            idempotencyKey?: string;
+            providerReference?: string;
+            senderName?: string;
+            /** Format: int64 */
+            amountMinor?: number;
+            currencyCode?: string;
+            triggerAutoSplit?: boolean;
+            status?: string;
+            notes?: string;
+            /** Format: date-time */
+            createdAt?: string;
+        };
         UpdateWalletRequest: {
             name: string;
             /** @enum {string} */
@@ -1341,6 +1684,10 @@ export interface components {
             narration?: string;
             /** @enum {string} */
             status?: "ACTIVE" | "PAUSED" | "DELETED";
+        };
+        UpdateUserStatusRequest: {
+            active?: boolean;
+            reason?: string;
         };
         WalletActivityItem: {
             /** Format: uuid */
@@ -1646,6 +1993,185 @@ export interface components {
             code?: string;
             name?: string;
             slug?: string;
+        };
+        AdminUserRowDto: {
+            /** Format: uuid */
+            id?: string;
+            firstName?: string;
+            lastName?: string;
+            email?: string;
+            phoneNumber?: string;
+            countryCode?: string;
+            kycStatus?: string;
+            active?: boolean;
+            emailVerified?: boolean;
+            hasSalaryAccount?: boolean;
+            salaryBankName?: string;
+            maskedSalaryAccountNumber?: string;
+            /** Format: int32 */
+            walletCount?: number;
+            /** Format: int32 */
+            beneficiaryCount?: number;
+            /** Format: int32 */
+            activeRuleCount?: number;
+            /** Format: int64 */
+            totalSalaryReceivedMinor?: number;
+            /** Format: date-time */
+            createdAt?: string;
+        };
+        AdminUsersPageResponse: {
+            items?: components["schemas"]["AdminUserRowDto"][];
+            /** Format: int32 */
+            page?: number;
+            /** Format: int32 */
+            size?: number;
+            /** Format: int64 */
+            totalElements?: number;
+            /** Format: int32 */
+            totalPages?: number;
+        };
+        AdminTransactionItemDto: {
+            /** Format: uuid */
+            id?: string;
+            referenceCode?: string;
+            /** Format: uuid */
+            userId?: string;
+            userName?: string;
+            userEmail?: string;
+            transactionType?: string;
+            direction?: string;
+            title?: string;
+            status?: string;
+            /** Format: int64 */
+            amountMinor?: number;
+            currencyCode?: string;
+            providerReference?: string;
+            /** Format: date-time */
+            createdAt?: string;
+        };
+        AdminTransactionsPageResponse: {
+            items?: components["schemas"]["AdminTransactionItemDto"][];
+            /** Format: int32 */
+            page?: number;
+            /** Format: int32 */
+            size?: number;
+            /** Format: int64 */
+            totalElements?: number;
+            /** Format: int32 */
+            totalPages?: number;
+        };
+        AdminSystemStatusResponse: {
+            paystackConfigured?: boolean;
+            dojahConfigured?: boolean;
+            resendConfigured?: boolean;
+            defaultCurrency?: string;
+            defaultTimezone?: string;
+            /** Format: int64 */
+            totalWebhooks?: number;
+            /** Format: int64 */
+            failedWebhooks?: number;
+            /** Format: int64 */
+            pendingTransfers?: number;
+            /** Format: int64 */
+            failedTransfers?: number;
+            recentWebhooks?: components["schemas"]["AdminWebhookSummaryDto"][];
+        };
+        AdminWebhookSummaryDto: {
+            /** Format: uuid */
+            id?: string;
+            provider?: string;
+            providerEventId?: string;
+            eventType?: string;
+            status?: string;
+            errorMessage?: string;
+            /** Format: date-time */
+            receivedAt?: string;
+            /** Format: date-time */
+            processedAt?: string;
+        };
+        AdminTestPayInPageResponse: {
+            items?: components["schemas"]["AdminTestPayInDto"][];
+            /** Format: int32 */
+            page?: number;
+            /** Format: int32 */
+            size?: number;
+            /** Format: int64 */
+            totalElements?: number;
+            /** Format: int32 */
+            totalPages?: number;
+        };
+        AdminOverviewResponse: {
+            /** Format: int64 */
+            totalUsers?: number;
+            /** Format: int64 */
+            verifiedUsers?: number;
+            /** Format: int32 */
+            verificationRatePercent?: number;
+            /** Format: int64 */
+            pendingVerificationUsers?: number;
+            /** Format: int64 */
+            totalSalaryPaidMinor?: number;
+            /** Format: int64 */
+            paidUsersCount?: number;
+            /** Format: int64 */
+            failedOrPendingTransfersCount?: number;
+            /** Format: int64 */
+            failedWebhooksCount?: number;
+            recentUsers?: components["schemas"]["AdminRecentUserDto"][];
+            recentSalaryPayments?: components["schemas"]["AdminRecentSalaryPaymentDto"][];
+        };
+        AdminRecentSalaryPaymentDto: {
+            /** Format: uuid */
+            depositId?: string;
+            /** Format: uuid */
+            userId?: string;
+            userName?: string;
+            userEmail?: string;
+            payId?: string;
+            providerReference?: string;
+            /** Format: int64 */
+            amountMinor?: number;
+            currencyCode?: string;
+            status?: string;
+            /** Format: date-time */
+            receivedAt?: string;
+        };
+        AdminRecentUserDto: {
+            /** Format: uuid */
+            id?: string;
+            firstName?: string;
+            lastName?: string;
+            email?: string;
+            kycStatus?: string;
+            active?: boolean;
+            hasSalaryAccount?: boolean;
+            /** Format: date-time */
+            createdAt?: string;
+        };
+        AdminAuditLogItemDto: {
+            /** Format: uuid */
+            id?: string;
+            /** Format: uuid */
+            actorId?: string;
+            actorEmail?: string;
+            actorRole?: string;
+            action?: string;
+            entityType?: string;
+            entityId?: string;
+            ipAddress?: string;
+            /** Format: date-time */
+            createdAt?: string;
+        };
+        AdminAuditLogPageResponse: {
+            items?: components["schemas"]["AdminAuditLogItemDto"][];
+            /** Format: int32 */
+            page?: number;
+            /** Format: int32 */
+            size?: number;
+            /** Format: int64 */
+            totalElements?: number;
+            /** Format: int32 */
+            totalPages?: number;
         };
     };
     responses: never;
@@ -2297,6 +2823,105 @@ export interface operations {
             };
         };
     };
+    reviewUserKyc: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                userId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AdminKycReviewRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["AdminUserDetailResponse"];
+                };
+            };
+        };
+    };
+    changeAdminPassword: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ChangePasswordRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["MessageResponse"];
+                };
+            };
+        };
+    };
+    listTestPayIns: {
+        parameters: {
+            query?: {
+                page?: number;
+                size?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["AdminTestPayInPageResponse"];
+                };
+            };
+        };
+    };
+    simulateSalaryPayIn: {
+        parameters: {
+            query?: never;
+            header?: {
+                "Idempotency-Key"?: string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SimulateSalaryPayInRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["AdminTestPayInDto"];
+                };
+            };
+        };
+    };
     resetPassword_1: {
         parameters: {
             query?: never;
@@ -2709,6 +3334,56 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["BeneficiaryResponse"];
+                };
+            };
+        };
+    };
+    updateUserStatus: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                userId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateUserStatusRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["AdminUserDetailResponse"];
+                };
+            };
+        };
+    };
+    updateAdminProfile: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateProfileSettingsRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ProfileSettingsResponse"];
                 };
             };
         };
@@ -3139,6 +3814,120 @@ export interface operations {
             };
         };
     };
+    listUsers: {
+        parameters: {
+            query?: {
+                search?: string;
+                kycStatus?: string;
+                accountStatus?: string;
+                page?: number;
+                size?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["AdminUsersPageResponse"];
+                };
+            };
+        };
+    };
+    getUserDetail: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                userId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["AdminUserDetailResponse"];
+                };
+            };
+        };
+    };
+    listGlobalTransactions: {
+        parameters: {
+            query?: {
+                type?: string;
+                status?: string;
+                search?: string;
+                page?: number;
+                size?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["AdminTransactionsPageResponse"];
+                };
+            };
+        };
+    };
+    getSystemStatus: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["AdminSystemStatusResponse"];
+                };
+            };
+        };
+    };
+    getOverview: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["AdminOverviewResponse"];
+                };
+            };
+        };
+    };
     me_1: {
         parameters: {
             query?: never;
@@ -3155,6 +3944,30 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["UserProfileResponse"];
+                };
+            };
+        };
+    };
+    listAuditLogs: {
+        parameters: {
+            query?: {
+                search?: string;
+                page?: number;
+                size?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["AdminAuditLogPageResponse"];
                 };
             };
         };

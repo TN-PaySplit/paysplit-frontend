@@ -22,6 +22,8 @@ const CUSTOMER_NAV_ITEMS: readonly NavItem[] = [
 const ADMIN_NAV_ITEMS: readonly NavItem[] = [
   { label: "Overview", href: "/admin" },
   { label: "Manage Users", href: "/admin/users" },
+  { label: "Transactions", href: "/admin/transactions" },
+  { label: "Test Pay-In", href: "/admin/pay-in" },
   { label: "Settings", href: "/admin/settings" },
 ];
 
