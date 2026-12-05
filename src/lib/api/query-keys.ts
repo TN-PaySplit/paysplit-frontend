@@ -27,12 +27,16 @@ export const queryKeys = {
       ["beneficiaries", "resolve", bankCode, accountNumber] as const,
   },
   splitRules: {
-    all: (status?: string) => ["split-rules", { status: status ?? "ALL" }] as const,
+    all: (status?: string, search?: string) =>
+      ["split-rules", { status: status ?? "ALL", search: search ?? "" }] as const,
+    root: ["split-rules"] as const,
     detail: (id: string) => ["split-rules", id] as const,
   },
   splitHistory: {
-    all: (page = 0) => ["split-history", { page }] as const,
+    root: ["split-history"] as const,
+    all: (status = "ALL", page = 0) => ["split-history", { status, page }] as const,
     detail: (id: string) => ["split-history", id] as const,
+    runNowPreview: ["splits", "run-now-preview"] as const,
   },
   transactions: {
     list: (filters: Record<string, string | number | undefined>) =>

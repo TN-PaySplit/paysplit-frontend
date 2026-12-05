@@ -36,6 +36,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/webhooks/paystack": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["handlePaystackWebhook"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/webhooks/dojah": {
         parameters: {
             query?: never;
@@ -78,6 +94,38 @@ export interface paths {
         get?: never;
         put?: never;
         post: operations["moveToSalary"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/splits/run-now": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["executeRunNow"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/split-rules": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["getSplitRulesOverview"];
+        put?: never;
+        post: operations["createRule"];
         delete?: never;
         options?: never;
         head?: never;
@@ -388,6 +436,38 @@ export interface paths {
         patch: operations["updateWallet"];
         trace?: never;
     };
+    "/api/v1/split-rules/{ruleId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete: operations["deleteRule"];
+        options?: never;
+        head?: never;
+        patch: operations["updateRule"];
+        trace?: never;
+    };
+    "/api/v1/split-rules/{ruleId}/status": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch: operations["updateRuleStatus"];
+        trace?: never;
+    };
     "/api/v1/beneficiaries/{beneficiaryId}": {
         parameters: {
             query?: never;
@@ -444,6 +524,54 @@ export interface paths {
             cookie?: never;
         };
         get: operations["health"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/splits/run-now/preview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["previewRunNow"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/splits/history": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["listHistory"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/splits/history/{executionId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["getExecutionDetail"];
         put?: never;
         post?: never;
         delete?: never;
@@ -669,6 +797,117 @@ export interface components {
             /** Format: date-time */
             createdAt?: string;
         };
+        RunNowRequest: {
+            /** Format: uuid */
+            salaryDepositId?: string;
+        };
+        SplitExecutionDetailResponse: {
+            /** Format: uuid */
+            id?: string;
+            /** Format: uuid */
+            salaryDepositId?: string;
+            /** @enum {string} */
+            triggerType?: "AUTOMATIC_PAYIN" | "MANUAL_RUN_NOW";
+            /** Format: int64 */
+            baseSalaryMinor?: number;
+            /** Format: int64 */
+            availableBeforeMinor?: number;
+            /** Format: int64 */
+            totalAllocatedMinor?: number;
+            /** Format: int64 */
+            remainderMinor?: number;
+            currencyCode?: string;
+            /** @enum {string} */
+            status?: "PENDING" | "IN_PROGRESS" | "COMPLETED" | "PARTIALLY_COMPLETED" | "FAILED";
+            failureReason?: string;
+            /** Format: date-time */
+            startedAt?: string;
+            /** Format: date-time */
+            completedAt?: string;
+            items?: components["schemas"]["SplitExecutionItemResponse"][];
+        };
+        SplitExecutionItemResponse: {
+            /** Format: uuid */
+            id?: string;
+            /** Format: uuid */
+            splitRuleId?: string;
+            ruleName?: string;
+            /** @enum {string} */
+            destinationType?: "WALLET" | "BENEFICIARY";
+            /** Format: uuid */
+            destinationId?: string;
+            destinationName?: string;
+            destinationSubtitle?: string;
+            /** @enum {string} */
+            allocationType?: "FIXED" | "PERCENTAGE";
+            /** Format: int64 */
+            allocationValue?: number;
+            /** Format: int32 */
+            priority?: number;
+            /** Format: int64 */
+            requestedAmountMinor?: number;
+            /** Format: int64 */
+            allocatedAmountMinor?: number;
+            /** Format: int64 */
+            availableAtEvaluationMinor?: number;
+            currencyCode?: string;
+            /** @enum {string} */
+            status?: "COMPLETED" | "PENDING_TRANSFER" | "RETRYING" | "SKIPPED_INSUFFICIENT_FUNDS" | "FAILED" | "REVERSED";
+            skipOrFailureReason?: string;
+            transferStatus?: string;
+            transferProviderReference?: string;
+            /** Format: date-time */
+            createdAt?: string;
+        };
+        CreateSplitRuleRequest: {
+            name: string;
+            /** @enum {string} */
+            destinationType: "WALLET" | "BENEFICIARY";
+            /** Format: uuid */
+            destinationId: string;
+            /** @enum {string} */
+            allocationType: "FIXED" | "PERCENTAGE";
+            /** Format: int64 */
+            fixedAmountMinor?: number;
+            /** Format: int32 */
+            percentageBps?: number;
+            /** Format: int32 */
+            priority: number;
+            /** @enum {string} */
+            status?: "ACTIVE" | "PAUSED";
+        };
+        SplitRuleResponse: {
+            /** Format: uuid */
+            id?: string;
+            name?: string;
+            /** @enum {string} */
+            destinationType?: "WALLET" | "BENEFICIARY";
+            /** Format: uuid */
+            destinationId?: string;
+            destinationName?: string;
+            destinationSubtitle?: string;
+            accentColor?: string;
+            destinationActive?: boolean;
+            /** @enum {string} */
+            allocationType?: "FIXED" | "PERCENTAGE";
+            /** Format: int64 */
+            fixedAmountMinor?: number;
+            /** Format: int32 */
+            percentageBps?: number;
+            /** Format: int32 */
+            priority?: number;
+            /** @enum {string} */
+            status?: "ACTIVE" | "PAUSED";
+            currencyCode?: string;
+            /** Format: int64 */
+            projectedAmountMinor?: number;
+            /** Format: int64 */
+            allocatedThisMonthMinor?: number;
+            /** Format: date-time */
+            createdAt?: string;
+            /** Format: date-time */
+            updatedAt?: string;
+        };
         VerifyIdentityRequest: {
             regionCode: string;
             idType: string;
@@ -815,6 +1054,23 @@ export interface components {
             /** Format: date-time */
             createdAt?: string;
         };
+        UpdateSplitRuleRequest: {
+            name: string;
+            /** @enum {string} */
+            allocationType: "FIXED" | "PERCENTAGE";
+            /** Format: int64 */
+            fixedAmountMinor?: number;
+            /** Format: int32 */
+            percentageBps?: number;
+            /** Format: int32 */
+            priority: number;
+            /** @enum {string} */
+            status?: "ACTIVE" | "PAUSED";
+        };
+        UpdateSplitRuleStatusRequest: {
+            /** @enum {string} */
+            status: "ACTIVE" | "PAUSED";
+        };
         UpdateBeneficiaryRequest: {
             category?: string;
             narration?: string;
@@ -855,6 +1111,135 @@ export interface components {
             service?: string;
             /** Format: date-time */
             timestamp?: string;
+        };
+        RunNowPreviewItem: {
+            /** Format: uuid */
+            ruleId?: string;
+            ruleName?: string;
+            /** @enum {string} */
+            destinationType?: "WALLET" | "BENEFICIARY";
+            /** Format: uuid */
+            destinationId?: string;
+            destinationName?: string;
+            destinationSubtitle?: string;
+            /** @enum {string} */
+            allocationType?: "FIXED" | "PERCENTAGE";
+            /** Format: int64 */
+            allocationValue?: number;
+            /** Format: int32 */
+            priority?: number;
+            /** Format: int64 */
+            requestedAmountMinor?: number;
+            /** Format: int64 */
+            projectedAllocatedMinor?: number;
+            outcome?: string;
+            reason?: string;
+        };
+        RunNowPreviewResponse: {
+            /** Format: uuid */
+            targetSalaryDepositId?: string;
+            /** Format: int64 */
+            baseSalaryMinor?: number;
+            /** Format: int64 */
+            splittableAvailableMinor?: number;
+            /** Format: int64 */
+            totalSalaryBalanceMinor?: number;
+            /** Format: int64 */
+            returnedWalletFundsExcludedMinor?: number;
+            /** Format: int64 */
+            projectedAllocatedMinor?: number;
+            /** Format: int64 */
+            projectedRemainderMinor?: number;
+            currencyCode?: string;
+            canRunNow?: boolean;
+            blockedReason?: string;
+            items?: components["schemas"]["RunNowPreviewItem"][];
+        };
+        SplitExecutionSummaryResponse: {
+            /** Format: uuid */
+            id?: string;
+            /** Format: uuid */
+            salaryDepositId?: string;
+            /** @enum {string} */
+            triggerType?: "AUTOMATIC_PAYIN" | "MANUAL_RUN_NOW";
+            /** Format: int64 */
+            baseSalaryMinor?: number;
+            /** Format: int64 */
+            availableBeforeMinor?: number;
+            /** Format: int64 */
+            totalAllocatedMinor?: number;
+            /** Format: int64 */
+            remainderMinor?: number;
+            currencyCode?: string;
+            /** @enum {string} */
+            status?: "PENDING" | "IN_PROGRESS" | "COMPLETED" | "PARTIALLY_COMPLETED" | "FAILED";
+            failureReason?: string;
+            /** Format: int32 */
+            itemCount?: number;
+            /** Format: int32 */
+            completedCount?: number;
+            /** Format: int32 */
+            pendingCount?: number;
+            /** Format: int32 */
+            skippedCount?: number;
+            /** Format: int32 */
+            failedCount?: number;
+            /** Format: date-time */
+            startedAt?: string;
+            /** Format: date-time */
+            completedAt?: string;
+        };
+        SplitHistoryPageResponse: {
+            items?: components["schemas"]["SplitExecutionSummaryResponse"][];
+            /** Format: int32 */
+            page?: number;
+            /** Format: int32 */
+            size?: number;
+            /** Format: int64 */
+            totalElements?: number;
+            /** Format: int32 */
+            totalPages?: number;
+        };
+        DestinationOptionDto: {
+            /** @enum {string} */
+            destinationType?: "WALLET" | "BENEFICIARY";
+            /** Format: uuid */
+            destinationId?: string;
+            name?: string;
+            subtitle?: string;
+            accentColor?: string;
+            active?: boolean;
+            /** Format: uuid */
+            existingRuleId?: string;
+            existingRuleName?: string;
+        };
+        SplitRulesOverviewResponse: {
+            currencyCode?: string;
+            /** Format: int64 */
+            salaryBaselineMinor?: number;
+            salaryBaselineSource?: string;
+            /** Format: int64 */
+            totalSalaryBalanceMinor?: number;
+            /** Format: int64 */
+            unallocatedSalaryMinor?: number;
+            /** Format: int64 */
+            pendingPayoutMinor?: number;
+            /** Format: int64 */
+            returnedWalletFundsExcludedMinor?: number;
+            /** Format: int64 */
+            projectedAllocatedMinor?: number;
+            /** Format: int64 */
+            projectedRemainderMinor?: number;
+            /** Format: int32 */
+            projectedAllocationPercent?: number;
+            /** Format: int32 */
+            totalActivePercentageBps?: number;
+            /** Format: int32 */
+            totalActiveRuleCount?: number;
+            /** Format: int32 */
+            totalRuleCount?: number;
+            rules?: components["schemas"]["SplitRuleResponse"][];
+            availableDestinations?: components["schemas"]["DestinationOptionDto"][];
         };
         BankDto: {
             code?: string;
@@ -914,6 +1299,34 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["OnboardingStatusResponse"];
+                };
+            };
+        };
+    };
+    handlePaystackWebhook: {
+        parameters: {
+            query?: never;
+            header?: {
+                "x-paystack-signature"?: string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": string;
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": {
+                        [key: string]: unknown;
+                    };
                 };
             };
         };
@@ -1010,6 +1423,79 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["MoveToSalaryResponse"];
+                };
+            };
+        };
+    };
+    executeRunNow: {
+        parameters: {
+            query?: never;
+            header?: {
+                "Idempotency-Key"?: string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["RunNowRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["SplitExecutionDetailResponse"];
+                };
+            };
+        };
+    };
+    getSplitRulesOverview: {
+        parameters: {
+            query?: {
+                status?: string;
+                search?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["SplitRulesOverviewResponse"];
+                };
+            };
+        };
+    };
+    createRule: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateSplitRuleRequest"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["SplitRuleResponse"];
                 };
             };
         };
@@ -1530,6 +2016,78 @@ export interface operations {
             };
         };
     };
+    deleteRule: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                ruleId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    updateRule: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                ruleId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateSplitRuleRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["SplitRuleResponse"];
+                };
+            };
+        };
+    };
+    updateRuleStatus: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                ruleId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateSplitRuleStatusRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["SplitRuleResponse"];
+                };
+            };
+        };
+    };
     getBeneficiary: {
         parameters: {
             query?: never;
@@ -1666,6 +2224,72 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["SystemHealthResponse"];
+                };
+            };
+        };
+    };
+    previewRunNow: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["RunNowPreviewResponse"];
+                };
+            };
+        };
+    };
+    listHistory: {
+        parameters: {
+            query?: {
+                status?: string;
+                page?: number;
+                size?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["SplitHistoryPageResponse"];
+                };
+            };
+        };
+    };
+    getExecutionDetail: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                executionId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["SplitExecutionDetailResponse"];
                 };
             };
         };

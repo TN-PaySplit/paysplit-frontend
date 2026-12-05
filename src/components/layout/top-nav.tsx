@@ -121,6 +121,7 @@ export function TopNav({
 
           <Link
             href={resolvedProfileHref}
+            aria-label={`Profile settings (${userName})`}
             className="inline-flex h-9 items-center gap-2 rounded-xl border border-gray-150 bg-white px-2.5 text-sm font-medium text-gray-850 hover:bg-gray-50 focus-visible:outline-2 focus-visible:outline-brand-600"
           >
             <span className="flex h-6 w-6 items-center justify-center rounded-full bg-brand-50 text-brand-700">
@@ -159,7 +160,7 @@ export function MobileBottomNav() {
                 aria-current={active ? "page" : undefined}
                 className={cn(
                   "flex flex-col items-center justify-center rounded-full py-1.5 text-[11px] font-medium transition-colors focus-visible:outline-2 focus-visible:outline-brand-600",
-                  active ? "bg-brand-50 text-brand-700" : "text-gray-600 hover:text-black"
+                  active ? "bg-brand-50 text-brand-700" : "text-gray-700 hover:text-black"
                 )}
               >
                 <Icon className="mb-0.5 h-4 w-4" aria-hidden="true" />

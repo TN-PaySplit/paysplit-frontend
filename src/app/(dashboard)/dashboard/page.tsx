@@ -164,13 +164,18 @@ function DashboardInner() {
           actions={
             <div className="flex flex-wrap items-center gap-3">
               {kycApproved && salaryAccount ? (
-                <Button
-                  variant="primary"
-                  size="md"
-                  onClick={() => setSalaryModalOverride(true)}
-                >
-                  Configure Salary
-                </Button>
+                <>
+                  <Button variant="outline" size="md" asChild>
+                    <Link href="/split-rules">Split Rules</Link>
+                  </Button>
+                  <Button
+                    variant="primary"
+                    size="md"
+                    onClick={() => setSalaryModalOverride(true)}
+                  >
+                    Configure Salary
+                  </Button>
+                </>
               ) : null}
               <Button
                 variant="outline"
