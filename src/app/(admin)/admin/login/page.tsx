@@ -4,13 +4,12 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useForm } from "react-hook-form";
-import { ErrorBanner } from "@/components/shared/state-primitives";
 import { Button } from "@/components/ui/button";
 import { FormFieldError, Input, Label, PasswordInput } from "@/components/ui/input";
 import { AuthCardShell } from "@/features/auth/components/auth-card-shell";
 import { useAdminLogin } from "@/features/auth/hooks";
 import { loginSchema, type LoginFormValues } from "@/features/auth/schemas";
-import { ApiError } from "@/lib/api/problem-detail";
+import { getErrorMessage, toast } from "@/lib/toast";
 
 export default function AdminLoginPage() {
   const router = useRouter();
@@ -29,12 +28,13 @@ export default function AdminLoginPage() {
     try {
       await loginMutation.mutateAsync(values);
       router.push("/admin");
-    } catch {
-      // Error surfaced via loginMutation.error
+    } catch (err) {
+      toast.error({
+        title: "Admin sign in failed",
+        description: getErrorMessage(err, "Invalid email address or password."),
+      });
     }
   };
-
-  const apiError = loginMutation.error instanceof ApiError ? loginMutation.error : null;
 
   return (
     <AuthCardShell
@@ -43,7 +43,6 @@ export default function AdminLoginPage() {
       minimalLayout
     >
       <form onSubmit={handleSubmit(onSubmit)} noValidate className="space-y-4">
-        {apiError ? <ErrorBanner title="Admin sign in failed" message={apiError.message} /> : null}
 
         <div>
           <Label htmlFor="admin-email">Email</Label>

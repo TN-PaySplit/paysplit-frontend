@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { CheckCircle2, Coins } from "lucide-react";
+import { Coins } from "lucide-react";
 import Link from "next/link";
 import { useForm } from "react-hook-form";
 import { AdminPortalShell } from "@/components/layout/admin-portal-shell";
@@ -33,16 +33,14 @@ import {
   useAdminTestPayIns,
   useAdminUsers,
   useSimulateAdminPayIn,
-  type AdminTestPayIn,
 } from "@/features/admin/hooks";
 import { simulatePayInSchema, type SimulatePayInFormValues } from "@/features/admin/schemas";
 import { formatAdminDateTime, mapAdminOperationBadge } from "@/features/admin/utils";
-import { ApiError } from "@/lib/api/problem-detail";
 import { formatKoboToNaira, parseNairaInputToKobo } from "@/lib/money";
+import { getErrorMessage, toast } from "@/lib/toast";
 
 function AdminPayInContent() {
   const [page, setPage] = React.useState(0);
-  const [latestRun, setLatestRun] = React.useState<AdminTestPayIn | null>(null);
 
   const usersQuery = useAdminUsers({ kycStatus: "APPROVED", accountStatus: "ACTIVE", page: 0, size: 50 });
   const payInsQuery = useAdminTestPayIns(page, 10);
@@ -80,7 +78,6 @@ function AdminPayInContent() {
   }, [eligibleUsers, selectedUserId, setValue]);
 
   const onSubmit = async (values: SimulatePayInFormValues) => {
-    setLatestRun(null);
     const amountMinor = parseNairaInputToKobo(values.amountNaira);
     if (!amountMinor) return;
     try {
@@ -94,15 +91,20 @@ function AdminPayInContent() {
           notes: values.notes?.trim() || undefined,
         },
       });
-      setLatestRun(created);
+      toast.success({
+        title: "Test salary deposit recorded",
+        description: `Credited ${formatKoboToNaira(created.amountMinor ?? 0)} to ${created.targetUserName} (${created.providerReference}).`,
+      });
       setPage(0);
-    } catch {
-      // Displayed via simulateMutation.error
+    } catch (err) {
+      toast.error({
+        title: "Pay-in simulation failed",
+        description: getErrorMessage(err, "Unable to credit test salary pay-in."),
+      });
     }
   };
 
   const payInItems = payInsQuery.data?.items ?? [];
-  const apiError = simulateMutation.error instanceof ApiError ? simulateMutation.error : null;
 
   return (
     <div className="space-y-6">
@@ -136,27 +138,6 @@ function AdminPayInContent() {
                 />
               ) : (
                 <form onSubmit={handleSubmit(onSubmit)} noValidate className="space-y-4">
-                  {apiError ? (
-                    <ErrorBanner title="Pay-in simulation failed" message={apiError.message} />
-                  ) : null}
-
-                  {latestRun ? (
-                    <div
-                      role="status"
-                      className="flex items-start gap-2.5 rounded-xl border border-success-accent/30 bg-success-bg px-3.5 py-2.5 text-xs text-success-text"
-                    >
-                      <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
-                      <div>
-                        <p className="font-semibold">Test salary deposit recorded</p>
-                        <p>
-                          Credited {formatKoboToNaira(latestRun.amountMinor ?? 0)} to{" "}
-                          {latestRun.targetUserName} ({latestRun.providerReference}) —{" "}
-                          {latestRun.status}.
-                        </p>
-                      </div>
-                    </div>
-                  ) : null}
-
                   <div>
                     <Label htmlFor="payin-customer">Target Verified Customer</Label>
                     <select

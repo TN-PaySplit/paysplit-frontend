@@ -3,13 +3,14 @@
 import { Camera, UserCheck } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import { ErrorBanner, LoadingSkeleton } from "@/components/shared/state-primitives";
+import { LoadingSkeleton } from "@/components/shared/state-primitives";
 import { Button } from "@/components/ui/button";
 import { useCurrentUser } from "@/features/auth/hooks";
 import { IdentityApprovedModal } from "@/features/onboarding/components/identity-approved-modal";
 import { KycWizardShell } from "@/features/onboarding/components/kyc-wizard-shell";
 import { useSubmitLiveness } from "@/features/onboarding/hooks";
 import { ApiError } from "@/lib/api/problem-detail";
+import { getErrorMessage, toast } from "@/lib/toast";
 
 const FALLBACK_LIVENESS_FRAME =
   "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==";
@@ -85,8 +86,11 @@ export default function OnboardingLivenessPage() {
         response.kyc?.message ??
           "Your identity and biometric liveness check have been authenticated by the provider."
       );
-    } catch {
-      // Error surfaced cleanly via submitLiveness.error
+    } catch (err) {
+      toast.error({
+        title: "Liveness verification failed",
+        description: getErrorMessage(err, "Biometric check could not be completed."),
+      });
     }
   };
 
@@ -101,8 +105,6 @@ export default function OnboardingLivenessPage() {
       </KycWizardShell>
     );
   }
-
-  const apiError = submitLiveness.error instanceof ApiError ? submitLiveness.error : null;
 
   return (
     <>
@@ -120,9 +122,6 @@ export default function OnboardingLivenessPage() {
           </p>
 
           <div className="mt-6 space-y-4">
-            {apiError ? (
-              <ErrorBanner title="Liveness verification failed" message={apiError.message} />
-            ) : null}
 
             <div className="relative flex h-64 items-center justify-center overflow-hidden rounded-2xl border border-gray-150 bg-surface-muted sm:h-72">
               <div className="relative flex h-48 w-48 items-center justify-center overflow-hidden rounded-full border-4 border-success-accent bg-white shadow-sm">

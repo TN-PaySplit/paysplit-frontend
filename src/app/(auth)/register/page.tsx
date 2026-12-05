@@ -4,13 +4,12 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useForm } from "react-hook-form";
-import { ErrorBanner } from "@/components/shared/state-primitives";
 import { Button } from "@/components/ui/button";
 import { FormFieldError, Input, Label, PasswordInput } from "@/components/ui/input";
 import { AuthCardShell } from "@/features/auth/components/auth-card-shell";
 import { useRegister } from "@/features/auth/hooks";
 import { registerSchema, type RegisterFormValues } from "@/features/auth/schemas";
-import { ApiError } from "@/lib/api/problem-detail";
+import { getErrorMessage, toast } from "@/lib/toast";
 
 export default function CustomerRegisterPage() {
   const router = useRouter();
@@ -34,13 +33,18 @@ export default function CustomerRegisterPage() {
   const onSubmit = async (values: RegisterFormValues) => {
     try {
       await registerMutation.mutateAsync(values);
+      toast.success({
+        title: "Account created",
+        description: "We sent a 6-digit verification code to your email.",
+      });
       router.push(`/verify-email?email=${encodeURIComponent(values.email.trim())}`);
-    } catch {
-      // Error surfaced via registerMutation.error
+    } catch (err) {
+      toast.error({
+        title: "Registration failed",
+        description: getErrorMessage(err, "Unable to create your account."),
+      });
     }
   };
-
-  const apiError = registerMutation.error instanceof ApiError ? registerMutation.error : null;
 
   return (
     <AuthCardShell
@@ -59,7 +63,6 @@ export default function CustomerRegisterPage() {
       }
     >
       <form onSubmit={handleSubmit(onSubmit)} noValidate className="space-y-4">
-        {apiError ? <ErrorBanner title="Registration failed" message={apiError.message} /> : null}
 
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <div>

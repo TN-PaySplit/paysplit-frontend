@@ -27,8 +27,8 @@ import {
   splitRuleFormSchema,
   type SplitRuleFormValues,
 } from "@/features/splits/schemas";
-import { ApiError } from "@/lib/api/problem-detail";
 import { formatKoboToNaira, parseNairaInputToKobo } from "@/lib/money";
+import { getErrorMessage, toast } from "@/lib/toast";
 
 interface SplitRuleFormModalProps {
   open: boolean;
@@ -160,6 +160,10 @@ function SplitRuleFormBody({
           priority: values.priority,
           status: values.status,
         });
+        toast.success({
+          title: "Split rule updated",
+          description: `${values.name.trim()} changes saved.`,
+        });
       } else {
         await createRule.mutateAsync({
           name: values.name.trim(),
@@ -171,30 +175,22 @@ function SplitRuleFormBody({
           priority: values.priority,
           status: values.status,
         });
+        toast.success({
+          title: "Split rule created",
+          description: `${values.name.trim()} added to your active salary rules.`,
+        });
       }
       onClose();
-    } catch {
-      // Inline error handled below.
+    } catch (err) {
+      toast.error({
+        title: isEditing ? "Could not update split rule" : "Could not save split rule",
+        description: getErrorMessage(err, "Could not save split rule. Please try again."),
+      });
     }
   };
 
-  const apiError =
-    activeMutation.error instanceof ApiError
-      ? activeMutation.error.message
-      : activeMutation.error
-        ? "Could not save split rule. Please try again."
-        : null;
-
   return (
     <form onSubmit={handleSubmit(onSubmit)} className="mt-4 space-y-5" noValidate>
-      {apiError ? (
-        <div
-          role="alert"
-          className="rounded-xl border border-danger-accent/25 bg-danger-bg px-3.5 py-2.5 text-sm text-danger-text"
-        >
-          {apiError}
-        </div>
-      ) : null}
 
       <div>
         <Label htmlFor="split-rule-name">Rule Name *</Label>

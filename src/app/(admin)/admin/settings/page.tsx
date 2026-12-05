@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { CheckCircle2, LogOut, ShieldCheck } from "lucide-react";
+import { LogOut, ShieldCheck } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useForm } from "react-hook-form";
 import { AdminPortalShell } from "@/components/layout/admin-portal-shell";
@@ -41,7 +41,7 @@ import {
   type ChangePasswordFormValues,
   type ProfileSettingsFormValues,
 } from "@/features/settings/schemas";
-import { ApiError } from "@/lib/api/problem-detail";
+import { getErrorMessage, toast } from "@/lib/toast";
 
 function AdminSettingsContent({ admin }: { admin: UserProfile }) {
   const router = useRouter();
@@ -49,9 +49,6 @@ function AdminSettingsContent({ admin }: { admin: UserProfile }) {
   const updateProfileMutation = useUpdateAdminProfile();
   const changePasswordMutation = useChangeAdminPassword();
   const systemStatusQuery = useAdminSystemStatus();
-
-  const [profileSavedMsg, setProfileSavedMsg] = React.useState<string | null>(null);
-  const [passwordSavedMsg, setPasswordSavedMsg] = React.useState<string | null>(null);
 
   const profileForm = useForm<ProfileSettingsFormValues>({
     resolver: zodResolver(profileSettingsSchema),
@@ -78,7 +75,6 @@ function AdminSettingsContent({ admin }: { admin: UserProfile }) {
   };
 
   const onSaveProfile = async (values: ProfileSettingsFormValues) => {
-    setProfileSavedMsg(null);
     try {
       await updateProfileMutation.mutateAsync({
         firstName: values.firstName,
@@ -86,23 +82,34 @@ function AdminSettingsContent({ admin }: { admin: UserProfile }) {
         phoneNumber: values.phoneNumber || undefined,
         timezone: values.timezone,
       });
-      setProfileSavedMsg("Administrator profile updated.");
-    } catch {
-      // Displayed via updateProfileMutation.error
+      toast.success({
+        title: "Profile updated",
+        description: "Administrator profile settings saved.",
+      });
+    } catch (err) {
+      toast.error({
+        title: "Profile update failed",
+        description: getErrorMessage(err, "Unable to save administrator profile."),
+      });
     }
   };
 
   const onSavePassword = async (values: ChangePasswordFormValues) => {
-    setPasswordSavedMsg(null);
     try {
       const res = await changePasswordMutation.mutateAsync({
         currentPassword: values.currentPassword,
         newPassword: values.newPassword,
       });
       passwordForm.reset();
-      setPasswordSavedMsg(res.message ?? "Password changed successfully.");
-    } catch {
-      // Displayed via changePasswordMutation.error
+      toast.success({
+        title: "Password updated",
+        description: res.message ?? "Administrator password changed successfully.",
+      });
+    } catch (err) {
+      toast.error({
+        title: "Password change failed",
+        description: getErrorMessage(err, "Unable to change administrator password."),
+      });
     }
   };
 
@@ -142,23 +149,6 @@ function AdminSettingsContent({ admin }: { admin: UserProfile }) {
                 noValidate
                 className="space-y-4"
               >
-                {updateProfileMutation.error instanceof ApiError ? (
-                  <ErrorBanner
-                    title="Profile update failed"
-                    message={updateProfileMutation.error.message}
-                  />
-                ) : null}
-
-                {profileSavedMsg ? (
-                  <div
-                    role="status"
-                    className="flex items-center gap-2 rounded-xl border border-success-accent/30 bg-success-bg px-3.5 py-2.5 text-sm font-medium text-success-text"
-                  >
-                    <CheckCircle2 className="h-4 w-4 shrink-0" aria-hidden="true" />
-                    <span>{profileSavedMsg}</span>
-                  </div>
-                ) : null}
-
                 <div className="grid gap-4 sm:grid-cols-2">
                   <div>
                     <Label htmlFor="admin-prof-first">First Name</Label>
@@ -231,23 +221,6 @@ function AdminSettingsContent({ admin }: { admin: UserProfile }) {
                 noValidate
                 className="space-y-4"
               >
-                {changePasswordMutation.error instanceof ApiError ? (
-                  <ErrorBanner
-                    title="Password change failed"
-                    message={changePasswordMutation.error.message}
-                  />
-                ) : null}
-
-                {passwordSavedMsg ? (
-                  <div
-                    role="status"
-                    className="flex items-center gap-2 rounded-xl border border-success-accent/30 bg-success-bg px-3.5 py-2.5 text-sm font-medium text-success-text"
-                  >
-                    <CheckCircle2 className="h-4 w-4 shrink-0" aria-hidden="true" />
-                    <span>{passwordSavedMsg}</span>
-                  </div>
-                ) : null}
-
                 <div>
                   <Label htmlFor="admin-curr-pw">Current Password</Label>
                   <div className="mt-1.5">

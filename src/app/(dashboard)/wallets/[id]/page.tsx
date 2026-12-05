@@ -51,6 +51,7 @@ import { type BackendWalletCategory } from "@/features/destinations/schemas";
 import { useOnboardingStatus } from "@/features/onboarding/hooks";
 import { ApiError } from "@/lib/api/problem-detail";
 import { formatKoboToNaira } from "@/lib/money";
+import { getErrorMessage, toast } from "@/lib/toast";
 
 function formatActivityDateTime(iso?: string): string {
   if (!iso) {
@@ -131,19 +132,19 @@ export default function WalletDetailPage() {
     }
     try {
       await deleteWallet.mutateAsync(wallet.id);
+      toast.success({
+        title: "Wallet deleted",
+        description: `${wallet.name ?? "Wallet"} has been archived.`,
+      });
       setDeleteOpen(false);
       router.push("/wallets");
-    } catch {
-      // Error surfaced inside confirmation modal.
+    } catch (err) {
+      toast.error({
+        title: "Could not delete wallet",
+        description: getErrorMessage(err, "Unable to delete wallet."),
+      });
     }
   };
-
-  const deleteError =
-    deleteWallet.error instanceof ApiError
-      ? deleteWallet.error.message
-      : deleteWallet.error
-        ? "Could not delete wallet."
-        : null;
 
   return (
     <div className="min-h-screen bg-white pb-24 md:pb-12">
@@ -494,15 +495,6 @@ export default function WalletDetailPage() {
                     : "Deleting this wallet archives it from Destinations while keeping historical ledger entries intact."}
                 </DialogDescription>
               </DialogHeader>
-
-              {deleteError ? (
-                <div
-                  role="alert"
-                  className="mt-4 rounded-xl border border-danger-accent/25 bg-danger-bg px-3.5 py-2.5 text-sm text-danger-text"
-                >
-                  {deleteError}
-                </div>
-              ) : null}
 
               <DialogFooter className="mt-5 sm:justify-end">
                 <Button

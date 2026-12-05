@@ -43,6 +43,7 @@ import {
 } from "@/features/destinations/hooks";
 import { useOnboardingStatus } from "@/features/onboarding/hooks";
 import { ApiError } from "@/lib/api/problem-detail";
+import { getErrorMessage, toast } from "@/lib/toast";
 
 export default function BeneficiariesPage() {
   const router = useRouter();
@@ -109,9 +110,16 @@ export default function BeneficiariesPage() {
     }
     try {
       await deleteBeneficiary.mutateAsync(deletingBeneficiary.id);
+      toast.success({
+        title: "Beneficiary removed",
+        description: `${deletingBeneficiary.accountName ?? "Beneficiary"} was removed.`,
+      });
       setDeletingBeneficiary(null);
-    } catch {
-      // Error surfaced inside dialog.
+    } catch (err) {
+      toast.error({
+        title: "Could not remove beneficiary",
+        description: getErrorMessage(err, "Unable to remove beneficiary."),
+      });
     }
   };
 
