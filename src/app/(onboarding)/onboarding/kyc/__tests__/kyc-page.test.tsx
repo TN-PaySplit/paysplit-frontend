@@ -47,4 +47,26 @@ describe("OnboardingKycPage", () => {
     expect(ninInput.value).toBe("");
     expect(screen.getByText(/\*346#/)).toBeInTheDocument();
   });
+
+  it("renders Dojah sandbox notice and applies sandbox NIN/BVN on click", () => {
+    const queryClient = new QueryClient();
+    render(
+      <QueryClientProvider client={queryClient}>
+        <OnboardingKycPage />
+      </QueryClientProvider>
+    );
+
+    const notice = screen.getByRole("note", { name: "Sandbox verification notice" });
+    expect(notice).toHaveTextContent("Sandbox Mode");
+    expect(notice).toHaveTextContent("22222222222");
+    expect(notice).toHaveTextContent("70123456789");
+
+    fireEvent.click(screen.getByRole("button", { name: /NIN.*70123456789/i }));
+    const ninInput = screen.getByLabelText("11-Digit NIN") as HTMLInputElement;
+    expect(ninInput.value).toBe("70123456789");
+
+    fireEvent.click(screen.getByRole("button", { name: /BVN.*22222222222/i }));
+    const bvnInput = screen.getByLabelText("11-Digit BVN") as HTMLInputElement;
+    expect(bvnInput.value).toBe("22222222222");
+  });
 });
