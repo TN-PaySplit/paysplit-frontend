@@ -4,7 +4,7 @@ import { Check, Star } from "lucide-react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useState } from "react";
-import { LoadingSkeleton } from "@/components/shared/state-primitives";
+import { ErrorBanner, LoadingSkeleton } from "@/components/shared/state-primitives";
 import { Button } from "@/components/ui/button";
 import { FormFieldError, Input, Label } from "@/components/ui/input";
 import { AuthCardShell } from "@/features/auth/components/auth-card-shell";
@@ -52,6 +52,7 @@ function VerifyEmailContent() {
   const [email, setEmail] = useState(initialEmail);
   const [code, setCode] = useState("");
   const [localError, setLocalError] = useState<string | undefined>();
+  const [submitError, setSubmitError] = useState<string | null>(null);
   const [cooldown, setCooldown] = useState(0);
   const [verifiedUser, setVerifiedUser] = useState<UserProfile | null>(null);
 
@@ -138,6 +139,7 @@ function VerifyEmailContent() {
   const handleVerify = async (e: React.FormEvent) => {
     e.preventDefault();
     setLocalError(undefined);
+    setSubmitError(null);
     if (!email.trim()) {
       setLocalError("Please enter the email address you registered with.");
       return;
@@ -150,15 +152,18 @@ function VerifyEmailContent() {
       const result = await verifyMutation.mutateAsync({ email: email.trim(), code });
       setVerifiedUser(result.user);
     } catch (err) {
+      const message = getErrorMessage(err, "Invalid or expired verification code.");
+      setSubmitError(message);
       toast.error({
         title: "Verification failed",
-        description: getErrorMessage(err, "Invalid or expired verification code."),
+        description: message,
       });
     }
   };
 
   const handleResend = async () => {
     setLocalError(undefined);
+    setSubmitError(null);
     if (!email.trim()) {
       setLocalError("Enter your email address first to resend the code.");
       return;
@@ -171,9 +176,11 @@ function VerifyEmailContent() {
       });
       setCooldown(45);
     } catch (err) {
+      const message = getErrorMessage(err, "Please try again shortly.");
+      setSubmitError(message);
       toast.error({
         title: "Could not resend code",
-        description: getErrorMessage(err, "Please try again shortly."),
+        description: message,
       });
     }
   };
@@ -188,6 +195,7 @@ function VerifyEmailContent() {
       }
     >
       <form onSubmit={handleVerify} noValidate className="space-y-5">
+        {submitError ? <ErrorBanner title="Verification failed" message={submitError} /> : null}
 
         {!initialEmail ? (
           <div>

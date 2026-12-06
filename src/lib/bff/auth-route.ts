@@ -7,6 +7,12 @@ import {
   setAuthCookies,
 } from "@/lib/bff/cookies";
 import { getBackendApiUrl } from "@/lib/env";
+import {
+  BACKEND_TIMEOUT_MS,
+  createWakeupProblemResponse,
+  isTimeoutError,
+  isTransientGatewayResponse,
+} from "@/lib/bff/upstream";
 
 interface BackendAuthSession {
   accessToken: string;
@@ -14,18 +20,6 @@ interface BackendAuthSession {
   accessExpiresInSeconds: number;
   refreshExpiresInSeconds: number;
   user: unknown;
-}
-
-function backendUnavailableResponse(): NextResponse {
-  return NextResponse.json(
-    {
-      title: "Service Unavailable",
-      status: 503,
-      detail: "PaySplit API is waking up or unavailable. Please try again shortly.",
-      code: "BACKEND_UNAVAILABLE",
-    },
-    { status: 503, headers: { "Content-Type": "application/problem+json" } }
-  );
 }
 
 export async function forwardJsonPost(
@@ -42,8 +36,17 @@ export async function forwardJsonPost(
       },
       body,
       cache: "no-store",
-      signal: AbortSignal.timeout(25_000),
+      signal: AbortSignal.timeout(BACKEND_TIMEOUT_MS),
     });
+
+    if (
+      isTransientGatewayResponse(
+        upstream.status,
+        upstream.headers.get("content-type")
+      )
+    ) {
+      return createWakeupProblemResponse("BACKEND_WAKEUP");
+    }
 
     const text = await upstream.text();
     return new NextResponse(text, {
@@ -52,8 +55,10 @@ export async function forwardJsonPost(
         "Content-Type": upstream.headers.get("content-type") ?? "application/json",
       },
     });
-  } catch {
-    return backendUnavailableResponse();
+  } catch (error) {
+    return createWakeupProblemResponse(
+      isTimeoutError(error) ? "BACKEND_WAKEUP_TIMEOUT" : "BACKEND_UNAVAILABLE"
+    );
   }
 }
 
@@ -72,10 +77,18 @@ export async function forwardAuthSessionPost(
       },
       body,
       cache: "no-store",
-      signal: AbortSignal.timeout(25_000),
+      signal: AbortSignal.timeout(BACKEND_TIMEOUT_MS),
     });
 
     if (!upstream.ok) {
+      if (
+        isTransientGatewayResponse(
+          upstream.status,
+          upstream.headers.get("content-type")
+        )
+      ) {
+        return createWakeupProblemResponse("BACKEND_WAKEUP");
+      }
       const errorText = await upstream.text();
       return new NextResponse(errorText, {
         status: upstream.status,
@@ -96,8 +109,10 @@ export async function forwardAuthSessionPost(
       session.refreshExpiresInSeconds
     );
     return response;
-  } catch {
-    return backendUnavailableResponse();
+  } catch (error) {
+    return createWakeupProblemResponse(
+      isTimeoutError(error) ? "BACKEND_WAKEUP_TIMEOUT" : "BACKEND_UNAVAILABLE"
+    );
   }
 }
 

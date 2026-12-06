@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useState } from "react";
 import { useForm, useWatch } from "react-hook-form";
-import { LoadingSkeleton } from "@/components/shared/state-primitives";
+import { ErrorBanner, LoadingSkeleton } from "@/components/shared/state-primitives";
 import { Button } from "@/components/ui/button";
 import { FormFieldError, Input, Label, PasswordInput } from "@/components/ui/input";
 import { AuthCardShell } from "@/features/auth/components/auth-card-shell";
@@ -22,6 +22,7 @@ import { getErrorMessage, toast } from "@/lib/toast";
 export function ForgotPasswordView({ portal }: { portal: "customer" | "admin" }) {
   const router = useRouter();
   const mutation = useForgotPassword(portal);
+  const [submitError, setSubmitError] = useState<string | null>(null);
   const loginHref = portal === "admin" ? "/admin/login" : "/login";
   const resetHref = portal === "admin" ? "/admin/reset-password" : "/reset-password";
 
@@ -35,6 +36,7 @@ export function ForgotPasswordView({ portal }: { portal: "customer" | "admin" })
   });
 
   const onSubmit = async (values: ForgotPasswordFormValues) => {
+    setSubmitError(null);
     try {
       await mutation.mutateAsync(values);
       toast.success({
@@ -43,9 +45,11 @@ export function ForgotPasswordView({ portal }: { portal: "customer" | "admin" })
       });
       router.push(`${resetHref}?email=${encodeURIComponent(values.email.trim())}`);
     } catch (err) {
+      const message = getErrorMessage(err, "Unable to send password reset code.");
+      setSubmitError(message);
       toast.error({
         title: "Request failed",
-        description: getErrorMessage(err, "Unable to send password reset code."),
+        description: message,
       });
     }
   };
@@ -62,6 +66,7 @@ export function ForgotPasswordView({ portal }: { portal: "customer" | "admin" })
       }
     >
       <form onSubmit={handleSubmit(onSubmit)} noValidate className="space-y-4">
+        {submitError ? <ErrorBanner title="Request failed" message={submitError} /> : null}
 
         <div>
           <Label htmlFor="forgot-email">Email</Label>
@@ -105,6 +110,7 @@ function ResetPasswordInner({ portal }: { portal: "customer" | "admin" }) {
   const initialEmail = searchParams.get("email") ?? "";
   const mutation = useResetPassword(portal);
   const [completedMessage, setCompletedMessage] = useState<string | null>(null);
+  const [submitError, setSubmitError] = useState<string | null>(null);
   const loginHref = portal === "admin" ? "/admin/login" : "/login";
 
   const {
@@ -126,15 +132,18 @@ function ResetPasswordInner({ portal }: { portal: "customer" | "admin" }) {
   const codeValue = useWatch({ control, name: "code" });
 
   const onSubmit = async (values: ResetPasswordFormValues) => {
+    setSubmitError(null);
     try {
       const res = await mutation.mutateAsync(values);
       const message = res.message ?? "Password reset successful.";
       toast.success({ title: "Password updated", description: message });
       setCompletedMessage(message);
     } catch (err) {
+      const message = getErrorMessage(err, "Unable to reset password.");
+      setSubmitError(message);
       toast.error({
         title: "Reset failed",
-        description: getErrorMessage(err, "Unable to reset password."),
+        description: message,
       });
     }
   };
@@ -165,6 +174,7 @@ function ResetPasswordInner({ portal }: { portal: "customer" | "admin" }) {
       }
     >
       <form onSubmit={handleSubmit(onSubmit)} noValidate className="space-y-4">
+        {submitError ? <ErrorBanner title="Reset failed" message={submitError} /> : null}
 
         <div>
           <Label htmlFor="reset-email">Email</Label>
