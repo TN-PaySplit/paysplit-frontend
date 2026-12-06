@@ -37,6 +37,14 @@ export async function parseProblemDetail(response: Response): Promise<ProblemDet
   try {
     const contentType = response.headers.get("content-type") ?? "";
     if (!contentType.includes("json")) {
+      if (response.status === 502 || response.status === 503 || response.status === 504) {
+        return {
+          status: response.status,
+          title: "Service Temporarily Unavailable",
+          detail: "The PaySplit server is waking up. Please wait a few seconds and try again.",
+          code: "BACKEND_WAKEUP",
+        };
+      }
       return fallback;
     }
     const raw: unknown = await response.json();

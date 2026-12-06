@@ -3,7 +3,9 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { useState } from "react";
 import { useForm } from "react-hook-form";
+import { ErrorBanner } from "@/components/shared/state-primitives";
 import { Button } from "@/components/ui/button";
 import { FormFieldError, Input, Label, PasswordInput } from "@/components/ui/input";
 import { AuthCardShell } from "@/features/auth/components/auth-card-shell";
@@ -15,6 +17,7 @@ import { getErrorMessage, toast } from "@/lib/toast";
 export default function CustomerLoginPage() {
   const router = useRouter();
   const loginMutation = useLogin();
+  const [submitError, setSubmitError] = useState<string | null>(null);
 
   const {
     register,
@@ -26,6 +29,7 @@ export default function CustomerLoginPage() {
   });
 
   const onSubmit = async (values: LoginFormValues) => {
+    setSubmitError(null);
     try {
       await loginMutation.mutateAsync(values);
       router.push("/dashboard");
@@ -34,9 +38,11 @@ export default function CustomerLoginPage() {
         router.push(`/verify-email?email=${encodeURIComponent(values.email.trim())}`);
         return;
       }
+      const message = getErrorMessage(err, "Invalid email address or password.");
+      setSubmitError(message);
       toast.error({
         title: "Sign in failed",
-        description: getErrorMessage(err, "Invalid email address or password."),
+        description: message,
       });
     }
   };
@@ -58,6 +64,7 @@ export default function CustomerLoginPage() {
       }
     >
       <form onSubmit={handleSubmit(onSubmit)} noValidate className="space-y-4">
+        {submitError ? <ErrorBanner title="Sign in failed" message={submitError} /> : null}
 
         <div>
           <Label htmlFor="login-email">Email</Label>

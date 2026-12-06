@@ -3,7 +3,7 @@
 import { UploadCloud } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
-import { LoadingSkeleton } from "@/components/shared/state-primitives";
+import { ErrorBanner, LoadingSkeleton } from "@/components/shared/state-primitives";
 import { Button } from "@/components/ui/button";
 import { FormFieldError, Input, Label } from "@/components/ui/input";
 import { SegmentedTabs, type SegmentedTabOption } from "@/components/ui/tabs";
@@ -43,6 +43,7 @@ export default function OnboardingKycPage() {
   const [idValue, setIdValue] = useState("");
   const [uploadedFileName, setUploadedFileName] = useState<string | null>(null);
   const [fieldError, setFieldError] = useState<string | undefined>();
+  const [submitError, setSubmitError] = useState<string | null>(null);
 
   useEffect(() => {
     if (error instanceof ApiError && error.status === 401) {
@@ -56,6 +57,7 @@ export default function OnboardingKycPage() {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setFieldError(undefined);
+    setSubmitError(null);
 
     const activeIdType = region === "NG" ? nigeriaMethod : intlMethod;
 
@@ -86,9 +88,11 @@ export default function OnboardingKycPage() {
         router.push("/onboarding/liveness");
       }
     } catch (err) {
+      const message = getErrorMessage(err, "Unable to verify identity identifier.");
+      setSubmitError(message);
       toast.error({
         title: "Identity verification failed",
-        description: getErrorMessage(err, "Unable to verify identity identifier."),
+        description: message,
       });
     }
   };
@@ -120,6 +124,9 @@ export default function OnboardingKycPage() {
         </p>
 
         <form onSubmit={handleSubmit} noValidate className="mt-6 space-y-5">
+          {submitError ? (
+            <ErrorBanner title="Identity verification failed" message={submitError} />
+          ) : null}
 
           {/* Two-card region radio selector */}
           <div
@@ -135,6 +142,7 @@ export default function OnboardingKycPage() {
                 setSelectedRegion("NG");
                 setIdValue("");
                 setFieldError(undefined);
+                setSubmitError(null);
               }}
               className={cn(
                 "flex items-center justify-between rounded-xl border px-4 py-3 text-left transition-colors focus-visible:outline-2 focus-visible:outline-brand-600",
@@ -166,6 +174,7 @@ export default function OnboardingKycPage() {
                 setSelectedRegion("INTL");
                 setIdValue("");
                 setFieldError(undefined);
+                setSubmitError(null);
               }}
               className={cn(
                 "flex items-center justify-between rounded-xl border px-4 py-3 text-left transition-colors focus-visible:outline-2 focus-visible:outline-brand-600",
@@ -202,6 +211,7 @@ export default function OnboardingKycPage() {
                 onChange={(next) => {
                   setNigeriaMethod(next);
                   setFieldError(undefined);
+                  setSubmitError(null);
                 }}
                 ariaLabel="Nigeria verification method"
               />
@@ -212,6 +222,7 @@ export default function OnboardingKycPage() {
                 onChange={(next) => {
                   setIntlMethod(next);
                   setFieldError(undefined);
+                  setSubmitError(null);
                 }}
                 ariaLabel="International verification method"
               />

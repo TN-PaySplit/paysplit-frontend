@@ -9,32 +9,25 @@ import {
   setAuthCookies,
 } from "@/lib/bff/cookies";
 import { getBackendApiUrl } from "@/lib/env";
+import {
+  BACKEND_TIMEOUT_MS,
+  createBffProblemResponse,
+  createWakeupProblemResponse,
+  isTimeoutError,
+  isTransientGatewayResponse,
+  PROXY_WAKEUP_RETRY_DELAY_MS,
+  REFRESH_TIMEOUT_MS,
+} from "@/lib/bff/upstream";
+
+export const maxDuration = 60;
 
 const ALLOWED_METHODS = new Set(["GET", "POST", "PUT", "PATCH", "DELETE"]);
-const PROXY_TIMEOUT_MS = 25_000;
 
 interface RefreshedSession {
   accessToken: string;
   refreshToken: string;
   accessExpiresInSeconds: number;
   refreshExpiresInSeconds: number;
-}
-
-function problemResponse(status: number, code: string, title: string, detail: string) {
-  return NextResponse.json(
-    {
-      type: "about:blank",
-      title,
-      status,
-      detail,
-      code,
-      timestamp: new Date().toISOString(),
-    },
-    {
-      status,
-      headers: { "Content-Type": "application/problem+json" },
-    }
-  );
 }
 
 async function tryRefreshSession(
@@ -49,7 +42,7 @@ async function tryRefreshSession(
       headers: { "Content-Type": "application/json", Accept: "application/json" },
       body: JSON.stringify({ refreshToken }),
       cache: "no-store",
-      signal: AbortSignal.timeout(10_000),
+      signal: AbortSignal.timeout(REFRESH_TIMEOUT_MS),
     });
     if (!res.ok) {
       return null;
@@ -78,23 +71,33 @@ async function handleProxy(
   context: { params: Promise<{ path: string[] }> }
 ): Promise<NextResponse> {
   if (!ALLOWED_METHODS.has(request.method)) {
-    return problemResponse(405, "METHOD_NOT_ALLOWED", "Method Not Allowed", "Unsupported HTTP method");
+    return createBffProblemResponse(
+      405,
+      "METHOD_NOT_ALLOWED",
+      "Method Not Allowed",
+      "Unsupported HTTP method"
+    );
   }
 
   const { path } = await context.params;
   if (!path || path.length === 0) {
-    return problemResponse(400, "INVALID_PROXY_PATH", "Bad Request", "Missing API path");
+    return createBffProblemResponse(400, "INVALID_PROXY_PATH", "Bad Request", "Missing API path");
   }
 
   for (const segment of path) {
     if (!segment || segment === "." || segment === ".." || segment.includes("\\")) {
-      return problemResponse(400, "INVALID_PROXY_PATH", "Bad Request", "Invalid API path segment");
+      return createBffProblemResponse(
+        400,
+        "INVALID_PROXY_PATH",
+        "Bad Request",
+        "Invalid API path segment"
+      );
     }
   }
 
   const joinedPath = path.join("/");
   if (!joinedPath.startsWith("v1/")) {
-    return problemResponse(
+    return createBffProblemResponse(
       403,
       "FORBIDDEN_PROXY_TARGET",
       "Forbidden",
@@ -139,7 +142,7 @@ async function handleProxy(
       headers,
       body,
       cache: "no-store",
-      signal: AbortSignal.timeout(PROXY_TIMEOUT_MS),
+      signal: AbortSignal.timeout(BACKEND_TIMEOUT_MS),
     });
 
     let refreshed: RefreshedSession | null = null;
@@ -152,8 +155,37 @@ async function handleProxy(
           headers,
           body,
           cache: "no-store",
-          signal: AbortSignal.timeout(PROXY_TIMEOUT_MS),
+          signal: AbortSignal.timeout(BACKEND_TIMEOUT_MS),
         });
+      }
+    }
+
+    if (
+      isTransientGatewayResponse(
+        upstream.status,
+        upstream.headers.get("content-type")
+      )
+    ) {
+      if (request.method === "GET") {
+        await new Promise((resolve) =>
+          setTimeout(resolve, PROXY_WAKEUP_RETRY_DELAY_MS)
+        );
+        upstream = await fetch(targetUrl, {
+          method: request.method,
+          headers,
+          body,
+          cache: "no-store",
+          signal: AbortSignal.timeout(BACKEND_TIMEOUT_MS),
+        });
+      }
+
+      if (
+        isTransientGatewayResponse(
+          upstream.status,
+          upstream.headers.get("content-type")
+        )
+      ) {
+        return createWakeupProblemResponse("BACKEND_WAKEUP");
       }
     }
 
@@ -180,15 +212,8 @@ async function handleProxy(
 
     return response;
   } catch (error) {
-    const isTimeout =
-      error instanceof Error && (error.name === "TimeoutError" || error.name === "AbortError");
-    return problemResponse(
-      503,
-      isTimeout ? "BACKEND_WAKEUP_TIMEOUT" : "BACKEND_UNAVAILABLE",
-      "Service Temporarily Unavailable",
-      isTimeout
-        ? "The PaySplit API is waking up. Please wait a moment and try again."
-        : "Unable to reach the PaySplit API right now. Please try again shortly."
+    return createWakeupProblemResponse(
+      isTimeoutError(error) ? "BACKEND_WAKEUP_TIMEOUT" : "BACKEND_UNAVAILABLE"
     );
   }
 }
