@@ -1,6 +1,6 @@
 "use client";
 
-import { UploadCloud } from "lucide-react";
+import { Check, FlaskConical, UploadCloud } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { ErrorBanner, LoadingSkeleton } from "@/components/shared/state-primitives";
@@ -21,6 +21,17 @@ import { cn } from "@/lib/utils";
 type VerificationRegion = "NG" | "INTL";
 type NigeriaMethod = "BVN" | "NIN";
 type InternationalMethod = "PASSPORT" | "DRIVERS_LICENSE";
+
+const DOJAH_SANDBOX_BVN = "22222222222";
+const DOJAH_SANDBOX_NIN = "70123456789";
+
+const SANDBOX_TEST_CREDENTIALS: ReadonlyArray<{
+  method: NigeriaMethod;
+  value: string;
+}> = [
+  { method: "BVN", value: DOJAH_SANDBOX_BVN },
+  { method: "NIN", value: DOJAH_SANDBOX_NIN },
+];
 
 const NIGERIA_TABS: readonly SegmentedTabOption<NigeriaMethod>[] = [
   { value: "BVN", label: "Bank Verification Number (BVN)" },
@@ -122,6 +133,73 @@ export default function OnboardingKycPage() {
         <p className="mt-1.5 text-sm text-gray-700">
           Provide government identification credentials corresponding to your country.
         </p>
+
+        {region === "NG" ? (
+          <div
+            role="note"
+            aria-label="Sandbox verification notice"
+            className="mt-5 rounded-[20px] border border-white/10 bg-[#0F172A] p-4 text-white shadow-[0_10px_28px_rgba(15,23,42,0.16)]"
+          >
+            <div className="flex items-start gap-3">
+              <span
+                aria-hidden="true"
+                className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-brand-500/20 text-brand-300"
+              >
+                <FlaskConical className="h-4 w-4" />
+              </span>
+              <div className="min-w-0 flex-1">
+                <div className="flex flex-wrap items-center gap-2">
+                  <p className="text-sm font-semibold text-white">Sandbox Mode</p>
+                  <span className="rounded-full bg-brand-500/20 px-2.5 py-0.5 text-[11px] font-medium text-brand-200">
+                    Dojah Test Env
+                  </span>
+                </div>
+                <p className="mt-1 text-xs leading-relaxed text-white/85">
+                  Identity verification runs in sandbox mode. Real BVN/NIN numbers will be
+                  rejected — select a sandbox value below to verify.
+                </p>
+
+                <div className="mt-3 flex flex-wrap gap-2">
+                  {SANDBOX_TEST_CREDENTIALS.map((cred) => {
+                    const isApplied =
+                      nigeriaMethod === cred.method && idValue.trim() === cred.value;
+                    return (
+                      <button
+                        key={cred.method}
+                        type="button"
+                        onClick={() => {
+                          setNigeriaMethod(cred.method);
+                          setIdValue(cred.value);
+                          setFieldError(undefined);
+                          setSubmitError(null);
+                        }}
+                        className={cn(
+                          "inline-flex items-center gap-2 rounded-full border px-3 py-1.5 text-xs transition-colors focus-visible:outline-2 focus-visible:outline-brand-400",
+                          isApplied
+                            ? "border-brand-400 bg-brand-500/20 text-white"
+                            : "border-white/15 bg-white/10 text-white/90 hover:border-brand-400/60 hover:bg-white/15"
+                        )}
+                      >
+                        <span className="font-semibold text-brand-300">{cred.method}</span>
+                        <span className="tabular-money font-mono text-white">{cred.value}</span>
+                        <span className="inline-flex items-center gap-1 font-medium text-brand-200">
+                          {isApplied ? (
+                            <>
+                              <Check className="h-3.5 w-3.5 text-brand-300" aria-hidden="true" />
+                              Applied
+                            </>
+                          ) : (
+                            "Use"
+                          )}
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            </div>
+          </div>
+        ) : null}
 
         <form onSubmit={handleSubmit} noValidate className="mt-6 space-y-5">
           {submitError ? (
@@ -248,7 +326,7 @@ export default function OnboardingKycPage() {
               placeholder={
                 region === "NG"
                   ? nigeriaMethod === "BVN"
-                    ? "e.g., 22234918239"
+                    ? "e.g., 22222222222"
                     : "e.g., 70123456789"
                   : "e.g., A09123456"
               }
