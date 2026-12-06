@@ -317,7 +317,7 @@ function AdminSettingsContent({ admin }: { admin: UserProfile }) {
                     />
                   </div>
                   <div className="flex items-center justify-between rounded-xl border border-gray-100 bg-surface-subtle p-3.5 text-sm">
-                    <span className="font-medium text-black">Resend Email</span>
+                    <span className="font-medium text-black">Email Delivery (Brevo)</span>
                     <StatusBadge
                       status={sys.resendConfigured ? "active" : "paused"}
                       label={sys.resendConfigured ? "Configured" : "Console Log"}

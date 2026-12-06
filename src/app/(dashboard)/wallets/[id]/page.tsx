@@ -50,6 +50,8 @@ import {
 import { type BackendWalletCategory } from "@/features/destinations/schemas";
 import { useOnboardingStatus } from "@/features/onboarding/hooks";
 import { ApiError } from "@/lib/api/problem-detail";
+import { useSplitRulesOverview } from "@/features/splits/hooks";
+import { formatBpsToPercent } from "@/features/splits/schemas";
 import { formatKoboToNaira } from "@/lib/money";
 import { getErrorMessage, toast } from "@/lib/toast";
 
@@ -98,6 +100,7 @@ export default function WalletDetailPage() {
     onboarding?.kycStatus === "APPROVED" && Boolean(onboarding?.salaryAccountProvisioned);
 
   const detailQuery = useWalletDetail(walletId, destinationsUnlocked);
+  const rulesQuery = useSplitRulesOverview({}, destinationsUnlocked);
   const activityQuery = useWalletActivity(
     walletId,
     {
@@ -125,6 +128,12 @@ export default function WalletDetailPage() {
   const wallet = detailQuery.data;
   const activity = activityQuery.data;
   const activityItems: WalletActivityItem[] = activity?.items ?? [];
+
+  const linkedRules = (rulesQuery.data?.rules ?? []).filter(
+    (rule) => rule.destinationType === "WALLET" && rule.destinationId === walletId
+  );
+  const primaryLinkedRule =
+    linkedRules.find((rule) => rule.status === "ACTIVE") ?? linkedRules[0] ?? null;
 
   const handleConfirmDelete = async () => {
     if (!wallet?.id) {
@@ -279,19 +288,66 @@ export default function WalletDetailPage() {
               <h2 className="mb-2.5 text-sm font-semibold text-black">Linked Rule</h2>
               <Card>
                 <CardContent className="flex flex-wrap items-center justify-between gap-4 p-4 sm:p-5">
-                  <div>
-                    <p className="text-xs text-gray-700">Allocation Method/Value</p>
-                    <p className="mt-1 text-base font-semibold text-black">
-                      No active split rule linked yet
-                    </p>
-                  </div>
-                  <div className="flex flex-wrap items-center gap-4">
-                    <span className="text-xs text-gray-700">Available in Split Rules setup</span>
-                    <Button type="button" variant="outline" size="sm" disabled>
-                      <RefreshCw className="h-3.5 w-3.5" aria-hidden="true" />
-                      Reconfigure Rule
-                    </Button>
-                  </div>
+                  {rulesQuery.isLoading ? (
+                    <div className="w-full">
+                      <LoadingSkeleton rows={1} label="Loading linked rule" />
+                    </div>
+                  ) : primaryLinkedRule ? (
+                    <>
+                      <div>
+                        <div className="flex flex-wrap items-center gap-2">
+                          <p className="text-xs text-gray-700">{primaryLinkedRule.name}</p>
+                          <StatusBadge
+                            status={primaryLinkedRule.status === "PAUSED" ? "paused" : "active"}
+                            label={primaryLinkedRule.status === "PAUSED" ? "Paused" : "Active"}
+                          />
+                        </div>
+                        <p className="tabular-money mt-1 text-base font-semibold text-black">
+                          {primaryLinkedRule.allocationType === "PERCENTAGE"
+                            ? `${formatBpsToPercent(primaryLinkedRule.percentageBps)} of Salary`
+                            : `${formatKoboToNaira(primaryLinkedRule.fixedAmountMinor ?? 0)} fixed per cycle`}
+                        </p>
+                        {primaryLinkedRule.allocationType === "PERCENTAGE" &&
+                        primaryLinkedRule.projectedAmountMinor != null ? (
+                          <p className="tabular-money mt-0.5 text-xs text-gray-700">
+                            Projected: {formatKoboToNaira(primaryLinkedRule.projectedAmountMinor)} per cycle
+                          </p>
+                        ) : null}
+                      </div>
+                      <div className="flex flex-wrap items-center gap-4">
+                        {linkedRules.length > 1 ? (
+                          <span className="text-xs text-gray-700">
+                            +{linkedRules.length - 1} more rule
+                            {linkedRules.length - 1 === 1 ? "" : "s"} linked
+                          </span>
+                        ) : null}
+                        <Button type="button" variant="outline" size="sm" asChild>
+                          <Link href="/split-rules">
+                            <RefreshCw className="h-3.5 w-3.5" aria-hidden="true" />
+                            Reconfigure Rule
+                          </Link>
+                        </Button>
+                      </div>
+                    </>
+                  ) : (
+                    <>
+                      <div>
+                        <p className="text-xs text-gray-700">Allocation Method/Value</p>
+                        <p className="mt-1 text-base font-semibold text-black">
+                          No active split rule linked yet
+                        </p>
+                      </div>
+                      <div className="flex flex-wrap items-center gap-4">
+                        <span className="text-xs text-gray-700">Available in Split Rules setup</span>
+                        <Button type="button" variant="outline" size="sm" asChild>
+                          <Link href="/split-rules">
+                            <RefreshCw className="h-3.5 w-3.5" aria-hidden="true" />
+                            Configure Rule
+                          </Link>
+                        </Button>
+                      </div>
+                    </>
+                  )}
                 </CardContent>
               </Card>
             </div>

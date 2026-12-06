@@ -2,7 +2,10 @@ import type { Metadata } from "next";
 import type { ReactNode } from "react";
 
 export const metadata: Metadata = {
-  title: "Wallets",
+  title: {
+    default: "Wallets",
+    template: "%s | PaySplit",
+  },
   description: "Manage your purpose-based PaySplit wallets and target savings goals.",
 };
 

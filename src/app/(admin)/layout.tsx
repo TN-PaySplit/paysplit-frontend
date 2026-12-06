@@ -3,7 +3,7 @@ import type { ReactNode } from "react";
 
 export const metadata: Metadata = {
   title: {
-    default: "Admin Overview | PaySplit Admin",
+    default: "Admin Overview",
     template: "%s | PaySplit Admin",
   },
   description:
