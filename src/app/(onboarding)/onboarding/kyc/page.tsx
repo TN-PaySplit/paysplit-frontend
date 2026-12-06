@@ -210,6 +210,7 @@ export default function OnboardingKycPage() {
                 value={nigeriaMethod}
                 onChange={(next) => {
                   setNigeriaMethod(next);
+                  setIdValue("");
                   setFieldError(undefined);
                   setSubmitError(null);
                 }}
@@ -221,6 +222,8 @@ export default function OnboardingKycPage() {
                 value={intlMethod}
                 onChange={(next) => {
                   setIntlMethod(next);
+                  setIdValue("");
+                  setUploadedFileName(null);
                   setFieldError(undefined);
                   setSubmitError(null);
                 }}
@@ -242,7 +245,13 @@ export default function OnboardingKycPage() {
             <Input
               id="kyc-id-number"
               inputMode={region === "NG" ? "numeric" : "text"}
-              placeholder={region === "NG" ? "e.g., 22234918239" : "e.g., A09123456"}
+              placeholder={
+                region === "NG"
+                  ? nigeriaMethod === "BVN"
+                    ? "e.g., 22234918239"
+                    : "e.g., 70123456789"
+                  : "e.g., A09123456"
+              }
               value={idValue}
               onChange={(e) => {
                 setIdValue(e.target.value);
@@ -256,9 +265,11 @@ export default function OnboardingKycPage() {
 
             {region === "NG" ? (
               <p id="kyc-id-helper" className="mt-2 text-xs leading-relaxed text-gray-700">
-                Dial *565*0# on your registered mobile number to check BVN. Your identifier is
-                strictly encrypted and transmitted via secure TLS to the approved verification
-                provider. It is never logged in plaintext.
+                {nigeriaMethod === "BVN"
+                  ? "Dial *565*0# on your registered mobile number to check your BVN."
+                  : "Dial *346# on your registered mobile number to retrieve your NIN."}{" "}
+                Your identifier is strictly encrypted and transmitted via secure TLS to the approved
+                verification provider. It is never logged in plaintext.
               </p>
             ) : (
               <div className="mt-3">

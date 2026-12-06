@@ -53,6 +53,7 @@ export function AuthCardShell({
           <div className="mx-auto flex h-16 max-w-[1280px] items-center px-4 sm:px-6 lg:px-8">
             <Link
               href="/"
+              prefetch={false}
               className="rounded-lg focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand-600"
             >
               <PaySplitLogo variant="light" markTone="brand" />
@@ -72,11 +73,11 @@ export function AuthCardShell({
         <footer className="border-t border-gray-100 bg-white py-5 text-xs text-gray-700">
           <div className="mx-auto flex max-w-[1280px] flex-wrap items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
             <div className="flex flex-wrap items-center gap-4">
-              <span className="font-medium text-black">Paysplit 2026</span>
-              <Link href="/login" className="underline underline-offset-2 hover:text-black">
+              <span className="font-medium text-black">PaySplit 2026</span>
+              <Link href="/terms" className="underline underline-offset-2 hover:text-black">
                 Terms of Use
               </Link>
-              <Link href="/login" className="underline underline-offset-2 hover:text-black">
+              <Link href="/privacy" className="underline underline-offset-2 hover:text-black">
                 Privacy Policy
               </Link>
             </div>

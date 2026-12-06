@@ -45,19 +45,19 @@ export function LandingHero({ blurred = false }: LandingHeroProps) {
           {blurred ? (
             <>
               <span>About PaySplit</span>
-              <span>Blog</span>
-              <span>Contact</span>
+              <span>Privacy</span>
+              <span>Terms</span>
             </>
           ) : (
             <>
               <a href="#features" className="transition-colors hover:text-white">
                 About PaySplit
               </a>
-              <Link href="/dashboard" className="transition-colors hover:text-white">
-                Blog
+              <Link href="/privacy" className="transition-colors hover:text-white">
+                Privacy
               </Link>
-              <Link href="/admin" className="transition-colors hover:text-white">
-                Contact
+              <Link href="/terms" className="transition-colors hover:text-white">
+                Terms
               </Link>
             </>
           )}
@@ -160,6 +160,8 @@ export function LandingHero({ blurred = false }: LandingHeroProps) {
           <img
             src="/images/landing-laptop.png"
             alt=""
+            loading={blurred ? "lazy" : "eager"}
+            decoding="async"
             className="h-auto w-full object-contain object-right-bottom opacity-95"
             style={{
               WebkitMaskImage:

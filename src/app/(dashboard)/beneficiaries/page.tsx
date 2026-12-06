@@ -181,7 +181,7 @@ export default function BeneficiariesPage() {
 
             <Card>
               <CardHeader className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-                <CardTitle>All Beneficiary</CardTitle>
+                <CardTitle>All Beneficiaries</CardTitle>
 
                 <div className="flex flex-wrap items-center gap-3">
                   <SearchInput
