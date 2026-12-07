@@ -21,6 +21,13 @@ This repository delivers the public marketing site, Customer onboarding & KYC fl
 | **Tool-Choice Writeup (Required)**          | [Tool-Choice Writeup](#tool-choice-writeup-languages-frameworks-sandboxes-platforms--tools) & [`docs/TOOL_CHOICES.md`](docs/TOOL_CHOICES.md)                   |
 | **Design System & Accessibility Spec**      | [`docs/design-system.md`](docs/design-system.md)                                                                                                               |
 
+### Live Reviewer Demo Credentials (Admin Console)
+
+- **Admin Console URL:** [https://my-paysplit.vercel.app/admin/login](https://my-paysplit.vercel.app/admin/login)
+- **Email:** `reviewer@paysplit.ng`
+- **Password:** `PaySplitReview2026!`
+- **Note:** Dedicated sandbox reviewer account — please do not change this password so other reviewers can test.
+
 > **Note on Free-Tier Cold Starts:** The backend runs on Koyeb's free tier (512 MB RAM), which sleeps after idle periods. The very first request after inactivity may take **30–45 seconds** while the JVM container wakes up. The Next.js BFF (`/api/proxy/*`) automatically extends upstream timeouts (`45s`), retries transient `GET` wake-up failures once, and displays a clear non-destructive wake-up banner instead of raw gateway errors.
 
 ---
@@ -148,7 +155,7 @@ cp .env.example .env.local
 4. **Define Priority Split Rules (`/split-rules`):**
    - Add percentage and fixed-amount rules ordered by priority `1`–`10` (for example, on a `₦600,000` salary: `10%` to investments, `₦100,000` to Mother, `₦50,000` to Brother, and `₦200,000` to Savings).
 5. **Simulate Salary Inflow & Automatic Split (`/admin/pay-in` or `/split-rules`):**
-   - Log in to `/admin/login` (in local `SPRING_PROFILES_ACTIVE=local` mode, a default admin `admin@paysplit.ng` / `AdminPaySplit123!` is seeded automatically) and trigger a **Test Pay-In** to the customer's virtual account — or click **Run Now** on `/split-rules` when available salary balance is present.
+   - Log in at [`/admin/login`](https://my-paysplit.vercel.app/admin/login) using the live reviewer credentials (`reviewer@paysplit.ng` / `PaySplitReview2026!`; when running locally with `SPRING_PROFILES_ACTIVE=local`, `admin@paysplit.ng` / `AdminPaySplit123!` is also seeded) and trigger a **Test Pay-In** to the customer's virtual account — or click **Run Now** on `/split-rules` when available salary balance is present.
 6. **Audit Movements & Exports (`/split-history` & `/transactions`):**
    - Inspect per-rule execution outcomes, double-entry transaction records, downloadable **PDF receipts**, and **CSV / PDF account statements**.
 
