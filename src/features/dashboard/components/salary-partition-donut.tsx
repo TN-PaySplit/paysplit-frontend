@@ -11,6 +11,8 @@ interface SalaryPartitionDonutProps {
   projectedBeneficiaryAllocationMinor: number;
   projectedRemainderMinor: number;
   projectedAllocationPercent: number;
+  /** Confirmed salary received this cycle (minor units). Remaining is measured against this, not the expected baseline. */
+  confirmedSalaryMinor: number;
   currencyCode?: string;
 }
 
@@ -20,22 +22,36 @@ export function SalaryPartitionDonut({
   projectedBeneficiaryAllocationMinor,
   projectedRemainderMinor,
   projectedAllocationPercent,
+  confirmedSalaryMinor,
   currencyCode = "NGN",
 }: SalaryPartitionDonutProps) {
   const radius = 56;
   const circumference = 2 * Math.PI * radius;
 
-  const walletShare =
-    salaryBaselineMinor > 0 ? projectedWalletAllocationMinor / salaryBaselineMinor : 0;
-  const benShare =
-    salaryBaselineMinor > 0 ? projectedBeneficiaryAllocationMinor / salaryBaselineMinor : 0;
+  const hasConfirmedSalary = confirmedSalaryMinor > 0;
+  // Shares are measured against confirmed money when present, otherwise the expected baseline.
+  const base = hasConfirmedSalary ? confirmedSalaryMinor : salaryBaselineMinor;
+  const walletShare = base > 0 ? projectedWalletAllocationMinor / base : 0;
+  const benShare = base > 0 ? projectedBeneficiaryAllocationMinor / base : 0;
 
   const walletLen = Math.max(0, Math.min(circumference, walletShare * circumference));
   const benLen = Math.max(
     0,
     Math.min(circumference - walletLen, benShare * circumference)
   );
-  const leftPct = Math.max(0, 100 - projectedAllocationPercent);
+
+  const allocatedMinor = projectedWalletAllocationMinor + projectedBeneficiaryAllocationMinor;
+  const remainingMinor = hasConfirmedSalary
+    ? Math.max(0, confirmedSalaryMinor - allocatedMinor)
+    : 0;
+  const leftPct = hasConfirmedSalary
+    ? Math.round((remainingMinor / confirmedSalaryMinor) * 100)
+    : 0;
+  const remainderLen = hasConfirmedSalary
+    ? Math.max(0, circumference - walletLen - benLen)
+    : 0;
+  const allocatedPct = hasConfirmedSalary ? 100 - leftPct : projectedAllocationPercent;
+  void projectedRemainderMinor;
 
   return (
     <Card className="flex h-full flex-col">
@@ -56,7 +72,11 @@ export function SalaryPartitionDonut({
             viewBox="0 0 140 140"
             className="h-full w-full -rotate-90"
             role="img"
-            aria-label={`Salary partition: ${projectedAllocationPercent}% allocated, ${leftPct}% remaining`}
+            aria-label={
+              hasConfirmedSalary
+                ? `Salary partition: ${allocatedPct}% allocated, ${leftPct}% remaining`
+                : `Salary partition: no salary received yet, ${allocatedPct}% of expected salary planned`
+            }
           >
             <circle
               cx="70"
@@ -66,6 +86,18 @@ export function SalaryPartitionDonut({
               stroke="#EBEBEB"
               strokeWidth="12"
             />
+            {remainderLen > 0 ? (
+              <circle
+                cx="70"
+                cy="70"
+                r={radius}
+                fill="none"
+                stroke="#16A34A"
+                strokeWidth="12"
+                strokeDasharray={`${remainderLen} ${circumference}`}
+                strokeDashoffset={-(walletLen + benLen)}
+              />
+            ) : null}
             {walletLen > 0 ? (
               <circle
                 cx="70"
@@ -96,11 +128,19 @@ export function SalaryPartitionDonut({
           <div className="absolute inset-0 flex flex-col items-center justify-center text-center">
             <span className="text-[11px] font-medium text-gray-700">Salary Remaining</span>
             <span className="tabular-money mt-0.5 text-lg font-bold text-black">
-              {formatKoboToNaira(projectedRemainderMinor, { currency: currencyCode })}
+              {formatKoboToNaira(remainingMinor, { currency: currencyCode })}
             </span>
-            <span className="text-success-text mt-0.5 text-xs font-semibold">
-              {leftPct}% Left
-            </span>
+            {hasConfirmedSalary ? (
+              <span className="text-success-text mt-0.5 text-xs font-semibold">
+                {leftPct}% Left
+              </span>
+            ) : (
+              <span className="mt-0.5 max-w-28 text-[11px] font-medium text-gray-600">
+                {salaryBaselineMinor > 0
+                  ? `Awaiting salary · ${formatKoboToNaira(salaryBaselineMinor, { currency: currencyCode })} expected`
+                  : "No salary received yet"}
+              </span>
+            )}
           </div>
         </div>
 
