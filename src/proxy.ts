@@ -48,6 +48,16 @@ export function proxy(request: NextRequest) {
     return NextResponse.next();
   }
 
+  const hasCustomerSession = Boolean(
+    request.cookies.get(CUSTOMER_SESSION_COOKIE)?.value ||
+      request.cookies.get(CUSTOMER_REFRESH_COOKIE)?.value
+  );
+
+  // Returning users with a persisted ("remember me") session skip the landing/login pages.
+  if ((pathname === "/" || pathname === "/login") && hasCustomerSession) {
+    return NextResponse.redirect(new URL("/dashboard", request.url));
+  }
+
   if (isCustomerProtectedPath(pathname)) {
     const hasCustomerCookie = Boolean(
       request.cookies.get(CUSTOMER_SESSION_COOKIE)?.value ||
@@ -66,6 +76,8 @@ export function proxy(request: NextRequest) {
 
 export const config = {
   matcher: [
+    "/",
+    "/login",
     "/dashboard/:path*",
     "/wallets/:path*",
     "/beneficiaries/:path*",

@@ -411,6 +411,7 @@ function DashboardInner() {
                         }
                         projectedRemainderMinor={summary.projectedRemainderMinor ?? 0}
                         projectedAllocationPercent={summary.projectedAllocationPercent ?? 0}
+                        confirmedSalaryMinor={summary.totalConfirmedSalaryMinor ?? 0}
                         currencyCode={currency}
                       />
                     </div>
